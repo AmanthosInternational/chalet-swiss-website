@@ -11,8 +11,10 @@ Umgeschrieben wird beim Ausliefern:
   js/booking.js   API-Host auf leer, damit alles an die gleiche Origin geht
 
 Beantwortet wird zusaetzlich: GET /health, GET /api/offers (aus der Fixture,
-mit ?fixture=empty leer) und POST /api/bookings (synthetischer Erfolg, der
-Body geht auf stdout). Durch den Harness laufen ausschliesslich Testdaten.
+mit ?fixture=empty leer), POST /api/bookings (synthetischer Erfolg mit
+Zahlungslink, der Body geht auf stdout), /api/check-payment und
+/api/cancel-booking (Stand schaltbar mit ?zahlung=, siehe do_POST). Durch den
+Harness laufen ausschliesslich Testdaten.
 """
 import json
 import sys
@@ -63,6 +65,9 @@ class Harness(SimpleHTTPRequestHandler):
                 return self._send('{"offers": []}', "application/json")
             return self._send(FIXTURE.read_text(encoding="utf-8"), "application/json")
         if path in ("/", "/index.html"):
+            stand = parse_qs(parts.query).get("zahlung", [""])[0]
+            if stand in self.ZAHLUNG:
+                Harness.zahlung = stand
             html = (ROOT / "index.html").read_text(encoding="utf-8")
             if BOOKING_TAG not in html:
                 raise RuntimeError("Script-Tag fuer booking.js nicht gefunden")
@@ -74,17 +79,36 @@ class Harness(SimpleHTTPRequestHandler):
                               "application/javascript; charset=utf-8")
         return super().do_GET()
 
+    # Zahlungsstand fuer js/zahlung.js, schaltbar am Aufruf der Seite:
+    #   /?zahlung=offen | bezahlt | storniert | fehler   (Vorgabe offen)
+    # Der Stand gilt ab dann fuer alle Abfragen; es entsteht nie eine echte Buchung.
+    zahlung = "offen"
+    ZAHLUNG = {
+        "offen": (200, {"paid": False, "balance": -489.6}),
+        "bezahlt": (200, {"paid": True, "balance": 0}),
+        "storniert": (200, {"paid": False, "reason": "cancelled"}),
+        "fehler": (200, {"paid": False, "error": "folio_lookup_failed"}),
+    }
+
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/bookings":
-            return self._send('{"error": "not found"}', "application/json", 404)
+        path = urlsplit(self.path).path
         size = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(size).decode("utf-8", "replace")
+        if path == "/api/check-payment":
+            status, antwort = self.ZAHLUNG[Harness.zahlung]
+            return self._send(json.dumps(antwort), "application/json", status)
+        if path == "/api/cancel-booking":
+            paid = Harness.zahlung == "bezahlt"
+            return self._send(json.dumps({"cancelled": not paid, "reason": "paid" if paid else ""}), "application/json")
+        if path != "/api/bookings":
+            return self._send('{"error": "not found"}', "application/json", 404)
         print("BOOKING-BODY " + raw, flush=True)
         return self._send(json.dumps({
             "success": True,
             "confirmationId": "TEST-0001",
-            "reservationId": "TEST-RES-0001",
-            "paymentRequired": False,
+            "reservationId": "TEST-0001-1",
+            "paymentRequired": True,
+            "paymentLink": "https://eu.adyen.link/PLTESTMOCK",
         }), "application/json")
 
 

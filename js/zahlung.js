@@ -97,7 +97,7 @@ var ANSICHTEN = {
   dank: { knoepfe: ['fertig'], zu: true, kontakt: true, farbe: '#047857' }
 };
 
-var STIL = '.amz-grund{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9500;display:flex;padding:16px;overflow:auto;background:rgba(0,0,0,.55)}' +
+var STIL = '.amz-grund{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;display:flex;padding:16px;overflow:auto;background:rgba(0,0,0,.55)}' +
   '.amz{position:relative;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:28px 24px 24px;background:#fff;color:#2C2C2C;border-top:6px solid #B45309;border-radius:12px;font-family:var(--font-body,sans-serif);text-align:center;outline:none}' +
   '.amz h2{margin:0 24px 12px;font-size:1.35rem;line-height:1.3;color:#2C2C2C;font-family:var(--font-heading,inherit)}' +
   '.amz p{margin:0 0 12px;font-size:1rem;line-height:1.5;color:#2C2C2C}' +
