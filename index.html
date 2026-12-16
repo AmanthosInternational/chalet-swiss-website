@@ -712,10 +712,13 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
 
         <div id="priceSummary" class="price-summary"></div>
 
-        <div class="form-actions">
-          <button class="btn btn-accent btn-lg" id="confirmBookingBtn">
+        <!-- Zeile vor dem letzten Knopf: volle Zahlung jetzt, Frist, Stornofrist (js/booking.js) -->
+        <p id="payHint" hidden style="margin:1rem 0 .75rem;font-size:.9rem;line-height:1.5;color:var(--color-text);"></p>
+
+        <div class="form-actions" style="flex-wrap:wrap;">
+          <button class="btn btn-accent btn-lg" id="confirmBookingBtn" style="flex:1 1 16rem;white-space:normal;text-align:center;line-height:1.3;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span data-i18n="booking.confirm_reservation">Reservierung bestätigen</span>
+            <span data-i18n="booking.pay_continue">Weiter zur Zahlung</span>
           </button>
           <button class="btn btn-outline btn-cancel" id="cancelBookingBtn" data-i18n="booking.cancel">Abbrechen</button>
         </div>
@@ -1258,7 +1261,7 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
   <script src="./js/app.js" defer></script>
   <script src="./js/deeplink.js" defer></script>
 <script src="./js/zahlung.js?v=20261216zahlknopf" defer></script>
-<script src="./js/booking.js" defer></script>
+<script src="./js/booking.js?v=20261216zahlknopf" defer></script>
   <script>
     // Die Rechtsseiten liegen als eigene Dateien je Sprache vor (Impressum/Datenschutz
     // deutsch, Imprint/Privacy englisch). Footer- und Cookie-Hinweis-Links zeigen deshalb

@@ -1417,7 +1417,7 @@ function getPriceBreakdown() {
 function updatePriceDisplay() {
   var box = document.getElementById('priceSummary');
   var b = getPriceBreakdown();
-  if (!box || !b) { if (box) { box.style.display = 'none'; box.innerHTML = ''; } return; }
+  if (!box || !b) { if (box) { box.style.display = 'none'; box.innerHTML = ''; } updatePayHint(); return; }
   var cur = b.currency;
   function line(label, cents, opts) {
     opts = opts || {};
@@ -1440,7 +1440,43 @@ function updatePriceDisplay() {
   }
   box.innerHTML = html;
   box.style.display = 'block';
+  updatePayHint();
 }
+
+// Letzter Knopf und Zeile darueber (V1, wie hotel-mulin-website PR 66): der Gast soll vor
+// dem Klick wissen, dass jetzt die Zahlung folgt, was sie kostet (derselbe Gesamtbetrag wie
+// in der Preisuebersicht, mit Kurtaxe) und wann die Reservierung ohne Zahlung verfaellt.
+// Die Frist kommt aus js/zahlung.js, die Stornofrist aus dem Angebot.
+var CONFIRM_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
+function confirmBtnHtml() {
+  var b = getPriceBreakdown();
+  if (!b || b.totalCents <= 0) return CONFIRM_ICON + escapeHtml(tFallback('booking.confirm_reservation', 'Reservierung bestätigen'));
+  // Geschuetzte Leerzeichen (wie die Preisuebersicht): am Handy bricht der Knopf nach dem
+  // Punkt um, nie zwischen Waehrung und Betrag.
+  return CONFIRM_ICON + escapeHtml(tFallback('booking.pay_continue', 'Weiter zur Zahlung') + '\u00a0· ' + b.currency + '\u00a0' + (b.totalCents / 100).toFixed(2));
+}
+function payHintText() {
+  var b = getPriceBreakdown();
+  if (!b || b.totalCents <= 0) return '';
+  var frist = (window.amZahlung && window.amZahlung.FRIST_MIN) || 90;
+  var text = tFallback('booking.pay_hint', 'Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach {frist} Minuten.').replace('{frist}', String(frist));
+  var fee = selectedOffer.cancellationFee || {};
+  var due = selectedOffer.category !== 'Non-Refundable' && fee.dueDateTime ? formatPolicyDate(fee.dueDateTime) : '';
+  if (due) text += ' ' + tFallback('booking.pay_hint_free_until', 'Kostenlose Stornierung bis {datum}.').replace('{datum}', due);
+  return text;
+}
+function updatePayHint() {
+  var hint = document.getElementById('payHint');
+  if (hint) {
+    var text = payHintText();
+    hint.textContent = text;
+    hint.hidden = !text;
+  }
+  if (confirmBtn && !confirmBtn.disabled) confirmBtn.innerHTML = confirmBtnHtml();
+}
+document.addEventListener('languageChanged', function () {
+  try { updatePayHint(); } catch (e) { /* nie die Seite brechen */ }
+});
 
 // Confirm booking
 if (confirmBtn) {
@@ -1558,7 +1594,7 @@ if (confirmBtn) {
     .then(function (data) {
       clearInterval(progressTimer);
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ' + (window.t ? window.t('booking.confirm_reservation') : 'Reservierung bestätigen');
+      confirmBtn.innerHTML = confirmBtnHtml();
 
       if (data.success) {
         var finalTotal = fullCents / 100;
@@ -1597,7 +1633,7 @@ if (confirmBtn) {
     .catch(function (err) {
       clearInterval(progressTimer);
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ' + (window.t ? window.t('booking.confirm_reservation') : 'Reservierung bestätigen');
+      confirmBtn.innerHTML = confirmBtnHtml();
       showStatus('error', window.t ? window.t('booking.error_connection') : 'Verbindungsfehler. Bitte versuchen Sie es erneut.');
       console.error('Booking error:', err);
     });
