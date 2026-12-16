@@ -5,7 +5,9 @@
 // gelten die deutschen Ersatztexte aus js/booking.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seite as webseite, ruhe, quelle } from './zahlung-stub.mjs';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { seite as webseite, ruhe, quelle, WURZEL } from './zahlung-stub.mjs';
 
 const SRC = quelle('js/booking.js');
 const INDEX = quelle('index.html');
@@ -232,4 +234,33 @@ test('Befund 9: neue Texte in beiden Sprachen, Sprachknopf nennt den sichtbaren 
   assert.ok(kontrast(farbe('.offer-category.refundable'), mix('059669', 0.1)) >= 4.5);
   assert.ok(kontrast(farbe('.section-alt .section-label'), 'F2EDE6') >= 4.5);
   assert.match(INDEX, /<script src="\.\/js\/i18n\.js\?v=20261217strecke" defer><\/script>/);
+});
+
+test('Befund 10: das Heldenbild kommt als WebP mit Vorladen, das JPG bleibt als Rueckfall', () => {
+  const bild = 'assets/images/exterior/Interlaken_Dengler_Matthias_893';
+  assert.match(INDEX, new RegExp(`<link rel="preload" href="\\./${bild}\\.webp" as="image" type="image/webp" fetchpriority="high">`));
+  assert.match(INDEX, new RegExp(`<picture>\\s*<source type="image/webp" srcset="\\./${bild}\\.webp">\\s*<img src="\\./${bild}\\.jpg"[^>]*fetchpriority="high"`));
+  const groesse = (endung) => statSync(join(WURZEL, bild + endung)).size;
+  assert.ok(groesse('.webp') < groesse('.jpg') * 0.6, 'WebP hoechstens 60 % des JPG');
+  assert.match(INDEX, /\.hero-bg picture \{ display: block; width: 100%; height: 100%; \}/);
+});
+
+test('Befund 10: i18n.js fordert Rueckfall- und aktive Sprache gleichzeitig an', () => {
+  const s = webseite({ suche: '?lang=en', sprache: 'en' });
+  const anfragen = [];
+  s.fenster.XMLHttpRequest = class {
+    open(methode, url) { this.url = url; }
+    send() { anfragen.push(this); }
+  };
+  const gemeldet = [];
+  s.fenster.CustomEvent = class { constructor(typ, init) { this.type = typ; this.detail = init.detail; } };
+  s.doc.dispatchEvent = (ev) => gemeldet.push(ev.detail.lang);
+  s.laden('js/i18n.js');
+  assert.deepEqual(anfragen.map((a) => a.url.replace(/^.*locales\//, '')), ['de.json', 'en.json'], 'beide, bevor eine antwortet');
+  const antworten = (a, text) => { a.readyState = 4; a.status = 200; a.responseText = text; a.onreadystatechange(); };
+  antworten(anfragen[1], quelle('locales/en.json'));
+  assert.deepEqual(gemeldet, [], 'erst wenn beide da sind');
+  antworten(anfragen[0], quelle('locales/de.json'));
+  assert.deepEqual(gemeldet, ['en']);
+  assert.equal(s.fenster.t('booking.citytax_note'), 'incl. city tax, charged with your payment');
 });

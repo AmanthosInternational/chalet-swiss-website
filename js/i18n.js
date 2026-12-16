@@ -243,19 +243,18 @@
   function init() {
     detectBasePath();
     currentLang = detectLanguage();
-    loadTranslation(DEFAULT_LANG, function () {
-      if (currentLang !== DEFAULT_LANG) {
-        loadTranslation(currentLang, function (dict) {
-          applyTranslations(dict);
-          buildSelector();
-          dispatchLanguageChanged();
-        });
-      } else {
-        applyTranslations(translations[DEFAULT_LANG]);
-        buildSelector();
-        dispatchLanguageChanged();
-      }
-    });
+    // Ladezeit (Befund 10): die Rueckfallsprache und die aktive Sprache kommen gleichzeitig,
+    // nicht nacheinander; angewendet wird, wenn beide da sind, wie bisher.
+    var offen = currentLang !== DEFAULT_LANG ? 2 : 1;
+    function geladen() {
+      offen -= 1;
+      if (offen > 0) return;
+      applyTranslations(translations[currentLang]);
+      buildSelector();
+      dispatchLanguageChanged();
+    }
+    loadTranslation(DEFAULT_LANG, geladen);
+    if (currentLang !== DEFAULT_LANG) loadTranslation(currentLang, geladen);
   }
 
   if (document.readyState === 'loading') {
