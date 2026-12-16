@@ -239,6 +239,8 @@
     "promo_invalid": "Invalid promo code.",
     "error_booking_failed": "Booking failed. Please try again or contact us.",
     "error_connection": "Connection error. Please try again.",
+    "error_rate_gone": "This offer can no longer be booked online. Please search again or contact us at chaletswiss@amanthos.com.",
+    "error_busy": "Online booking is not possible right now. Please try again in a few minutes or contact us at chaletswiss@amanthos.com.",
     "confirmed_title": "Booking Confirmed",
     "promo_covers_full": "Your promo code covers the full amount. Your reservation is confirmed!",
     "confirmation_email": "A confirmation email will be sent to",

@@ -264,3 +264,34 @@ test('Befund 10: i18n.js fordert Rueckfall- und aktive Sprache gleichzeitig an',
   assert.deepEqual(gemeldet, ['en']);
   assert.equal(s.fenster.t('booking.citytax_note'), 'incl. city tax, charged with your payment');
 });
+
+async function buchungMitAntwort(status, daten) {
+  const s = await strecke({
+    rate: 'NONREFBB_IBE',
+    antwort: (pfad) => (pfad === '/api/offers' ? { status: 200, daten: ANGEBOTE } : pfad === '/api/bookings' ? { status, daten } : { status: 200, daten: {} }),
+  });
+  for (const [id, wert] of [['guest-first', 'Test'], ['guest-last', 'Gast'], ['guest-email', 'gast@example.com'], ['guest-phone', '']]) s.doc.getElementById(id).value = wert;
+  s.doc.getElementById('confirmBookingBtn').click();
+  await ruhe();
+  return s.doc.getElementById('bookingStatus').textContent;
+}
+
+test('Befund 12: Fehler des Servers erscheinen uebersetzt, nicht im englischen Wortlaut', async () => {
+  const englisch = /rate is not available|Too many requests|Booking could not be created|Missing booker/;
+  const f409 = await buchungMitAntwort(409, { error: 'This rate is not available for online booking. Please search again or contact x.' });
+  assert.match(f409, /^Dieses Angebot ist online nicht mehr buchbar\./);
+  const f429 = await buchungMitAntwort(429, { error: 'Too many requests. Please try again later.' });
+  assert.match(f429, /^Online-Buchung ist gerade nicht möglich\./);
+  for (const [status, text] of [[502, 'Booking could not be created. Please try again or contact x.'], [400, 'Missing booker field: email']]) {
+    const f = await buchungMitAntwort(status, { error: text });
+    assert.match(f, /^Buchung fehlgeschlagen\./, String(status));
+  }
+  for (const f of [f409, f429]) assert.ok(!englisch.test(f));
+  for (const lang of ['de', 'en']) for (const k of ['error_rate_gone', 'error_busy']) assert.ok(LOCALES[lang].booking[k].includes('chaletswiss@amanthos.com'), lang + ' ' + k);
+});
+
+test('Befund 12: die CSP erlaubt Sentry-Abrufe (Sourcemaps), nichts sonst neu', () => {
+  const connect = /connect-src ([^;]+);/.exec(INDEX)[1].split(' ');
+  assert.ok(connect.includes('https://browser.sentry-cdn.com'));
+  assert.equal(connect.length, 22, 'vorher 21 Eintraege (main 2daeb78), genau einer mehr');
+});
