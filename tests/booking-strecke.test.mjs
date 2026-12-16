@@ -116,7 +116,7 @@ test('Befund 7: Zurueck fuehrt vom Formular zu den Angeboten und zur Suchleiste,
   const s = await strecke({ rate: 'STANDARDBB_IBE', vorher: (seite) => { v = verlauf(seite); } });
   const form = s.doc.getElementById('guestForm');
   const nachOben = [];
-  s.doc.getElementById('hero').scrollIntoView = () => nachOben.push('hero');
+  s.fenster.scrollTo = (ziel) => nachOben.push(ziel.top);
   assert.deepEqual(v.schritte(), [null, 'angebote', 'formular']);
   assert.equal(form.style.display, 'block');
   s.doc.getElementById('guest-first').value = 'Test';
@@ -125,7 +125,7 @@ test('Befund 7: Zurueck fuehrt vom Formular zu den Angeboten und zur Suchleiste,
   assert.equal(form.style.display, 'none', 'Angebote statt Formular');
   v.zurueck();
   assert.equal(form.style.display, 'none');
-  assert.deepEqual(nachOben, ['hero'], 'zur Suchleiste');
+  assert.deepEqual(nachOben, [0], 'zur Suchleiste oben');
   v.vor();
   v.vor();
   assert.equal(form.style.display, 'block', 'Vor zeigt das Formular wieder');
