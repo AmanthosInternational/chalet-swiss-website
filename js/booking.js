@@ -1677,7 +1677,12 @@ if (confirmBtn) {
       body: JSON.stringify(payload),
       mode: 'cors',
     })
-    .then(function (res) { return res.json(); })
+    .then(function (res) {
+      return res.json().then(function (data) {
+        if (data && typeof data === 'object' && !res.ok) data.httpStatus = res.status;
+        return data;
+      });
+    })
     .then(function (data) {
       clearInterval(progressTimer);
       confirmBtn.disabled = false;
@@ -1714,7 +1719,7 @@ if (confirmBtn) {
         }
       } else {
         gtmPush('booking_error', { error_message: data.error || 'Booking failed', step: 'confirm_booking' });
-        showStatus('error', data.error || (window.t ? window.t('booking.error_booking_failed') : 'Buchung fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie uns.'));
+        showStatus('error', buchungsFehlerText(data));
       }
     })
     .catch(function (err) {
@@ -1785,6 +1790,16 @@ if (cancelBtn) {
       });
     }
   });
+}
+
+// Der Server antwortet englisch und ohne Fehlercode (Befund 12): auf einer deutschen Seite stand
+// dann Englisch. Gezeigt wird ein uebersetzter Text nach HTTP-Status; der Wortlaut des Servers
+// geht weiter nur in die Messung (booking_error).
+function buchungsFehlerText(data) {
+  var status = data && data.httpStatus;
+  if (status === 409) return tFallback('booking.error_rate_gone', 'Dieses Angebot ist online nicht mehr buchbar. Bitte suchen Sie erneut oder kontaktieren Sie uns unter chaletswiss@amanthos.com.');
+  if (status === 429) return tFallback('booking.error_busy', 'Online-Buchung ist gerade nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut oder kontaktieren Sie uns unter chaletswiss@amanthos.com.');
+  return tFallback('booking.error_booking_failed', 'Buchung fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie uns.');
 }
 
 function showStatus(type, message) {
