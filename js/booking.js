@@ -470,8 +470,17 @@ function buildCalendar() {
     '<div class="cal-head">' + getDaysHead().map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
     '<div class="cal-body"></div>' +
     '<div class="cal-foot"><span class="cal-info"></span></div>';
+  div.setAttribute('role', 'dialog');
   document.body.appendChild(div);
   cal.el = div;
+
+  // Tastatur (Befund 9): Escape schliesst und gibt den Fokus an das Datumsfeld zurueck.
+  div.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    closeCal();
+    if (daterangeWrap) daterangeWrap.focus();
+  });
 
   div.querySelector('.cal-prev').addEventListener('click', function (e) {
     e.stopPropagation();
@@ -558,14 +567,27 @@ function openCal(mode) {
   cal.selecting = mode;
   var ref = mode === 'checkin' ? cal.checkin : (cal.checkout || cal.checkin);
   if (ref) { cal.month = ref.getMonth(); cal.year = ref.getFullYear(); }
+  cal.el.setAttribute('aria-label', tFallback('booking.cal_dialog', 'Reisedaten wählen'));
   renderCal();
   positionCal(mode);
   cal.el.classList.add('open');
+  if (daterangeWrap) daterangeWrap.setAttribute('aria-expanded', 'true');
 }
 
 function closeCal() {
+  var hatteFokus = cal.el && cal.el.contains(document.activeElement);
   if (cal.el) cal.el.classList.remove('open');
   cal.hoverDate = null;
+  if (daterangeWrap) daterangeWrap.setAttribute('aria-expanded', 'false');
+  if (hatteFokus && daterangeWrap) daterangeWrap.focus();
+}
+
+// Mit der Tastatur geoeffnet: Fokus auf den gewaehlten Tag, sonst heute, sonst den ersten freien.
+function fokusInsKalender() {
+  if (!cal.el) return;
+  var ziel = cal.el.querySelector('.cal-day.selected') || cal.el.querySelector('.cal-day.today:not(.disabled)') ||
+    cal.el.querySelector('button.cal-day:not(.disabled)');
+  if (ziel) ziel.focus();
 }
 
 function pickDate(date) {
@@ -636,6 +658,9 @@ function renderCal() {
   var startDow = (first.getDay() + 6) % 7;
   var today = new Date(); today.setHours(0, 0, 0, 0);
 
+  // Vorleser hoerten nur "1" bis "31" (Befund 9): jeder Tag traegt das volle Datum.
+  var fokus = document.activeElement;
+  var fokusTag = (fokus && fokus !== cal.el && cal.el.contains(fokus) && fokus.getAttribute) ? fokus.getAttribute('data-day') : null;
   var html = '';
   for (var i = 0; i < startDow; i++) html += '<span class="cal-day empty"></span>';
 
@@ -652,9 +677,15 @@ function renderCal() {
     if (cal.checkout && t === epoch(cal.checkout)) cls += ' selected';
     var rangeEnd = cal.checkout || cal.hoverDate;
     if (cal.checkin && rangeEnd && t > epoch(cal.checkin) && t < epoch(rangeEnd)) cls += ' in-range';
-    html += '<button type="button" class="' + cls + '" data-day="' + d + '">' + d + '</button>';
+    var name = date.toLocaleDateString(getLocaleTag(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    html += '<button type="button" class="' + cls + '" data-day="' + d + '" aria-label="' + name + '"' +
+      (date < today ? ' aria-disabled="true"' : '') + (cls.indexOf(' selected') !== -1 ? ' aria-pressed="true"' : '') + '>' + d + '</button>';
   }
   cal.el.querySelector('.cal-body').innerHTML = html;
+  if (fokusTag) {
+    var wieder = cal.el.querySelector('button.cal-day[data-day="' + fokusTag + '"]');
+    if (wieder) wieder.focus();
+  }
 
   var prevBtn = cal.el.querySelector('.cal-prev');
   var now = new Date();
@@ -735,6 +766,13 @@ if (daterangeWrap) {
     }
     openCal(mode);
   });
+  // Tastatur (Befund 9): das Feld ist ein Knopf (index.html), Enter und Leertaste oeffnen.
+  daterangeWrap.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    daterangeWrap.click();
+    if (cal.el && cal.el.classList.contains('open')) fokusInsKalender();
+  });
 }
 
 // No smart defaults — start clean like chaletswiss.ch
@@ -751,21 +789,22 @@ function buildGuestsDropdown() {
   var div = document.createElement('div');
   div.id = 'guestsDropdown';
   div.className = 'guests-dropdown';
+  div.setAttribute('role', 'dialog');
   div.innerHTML =
     '<div class="guests-row">' +
       '<span class="guests-row-label" data-i18n="booking_bar.adults">Erwachsene</span>' +
       '<div class="guests-stepper">' +
-        '<button type="button" class="guests-step" id="adultMinus" aria-label="Weniger">\u2212</button>' +
-        '<span class="guests-count" id="adultCount">' + (parseInt(guestInput && guestInput.value) || 2) + '</span>' +
-        '<button type="button" class="guests-step" id="adultPlus" aria-label="Mehr">+</button>' +
+        '<button type="button" class="guests-step" id="adultMinus" data-i18n-aria="booking.guests_fewer_adults" aria-label="' + tFallback('booking.guests_fewer_adults', 'Weniger Erwachsene') + '">\u2212</button>' +
+        '<span class="guests-count" id="adultCount" aria-live="polite">' + (parseInt(guestInput && guestInput.value) || 2) + '</span>' +
+        '<button type="button" class="guests-step" id="adultPlus" data-i18n-aria="booking.guests_more_adults" aria-label="' + tFallback('booking.guests_more_adults', 'Mehr Erwachsene') + '">+</button>' +
       '</div>' +
     '</div>' +
     '<div class="guests-row">' +
       '<span class="guests-row-label" data-i18n="booking_bar.children">Kinder</span>' +
       '<div class="guests-stepper">' +
-        '<button type="button" class="guests-step" id="childMinus" aria-label="Weniger">\u2212</button>' +
-        '<span class="guests-count" id="childCount">' + (parseInt(childInput && childInput.value) || 0) + '</span>' +
-        '<button type="button" class="guests-step" id="childPlus" aria-label="Mehr">+</button>' +
+        '<button type="button" class="guests-step" id="childMinus" data-i18n-aria="booking.guests_fewer_children" aria-label="' + tFallback('booking.guests_fewer_children', 'Weniger Kinder') + '">\u2212</button>' +
+        '<span class="guests-count" id="childCount" aria-live="polite">' + (parseInt(childInput && childInput.value) || 0) + '</span>' +
+        '<button type="button" class="guests-step" id="childPlus" data-i18n-aria="booking.guests_more_children" aria-label="' + tFallback('booking.guests_more_children', 'Mehr Kinder') + '">+</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(div);
@@ -786,7 +825,20 @@ function buildGuestsDropdown() {
       var val = window.t ? window.t(key) : null;
       if (val && val !== key) el.textContent = val;
     });
+    guestsDropdown.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-aria');
+      var val = window.t ? window.t(key) : null;
+      if (val && val !== key) el.setAttribute('aria-label', val);
+    });
     updateGuestsLabel();
+  });
+
+  // Tastatur (Befund 9): Escape schliesst und gibt den Fokus an das Gaestefeld zurueck.
+  div.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    closeGuestsDropdown();
+    if (guestsWrap) guestsWrap.focus();
   });
 
   div.querySelector('#adultMinus').addEventListener('click', function (e) { e.stopPropagation(); updateGuestCount('adults', -1); });
@@ -856,12 +908,15 @@ function positionGuestsDropdown() {
 
 function openGuestsDropdown() {
   if (!guestsDropdown) buildGuestsDropdown();
+  guestsDropdown.setAttribute('aria-label', tFallback('booking.guests_dialog', 'Gäste wählen'));
   positionGuestsDropdown();
   guestsDropdown.classList.add('open');
+  if (guestsWrap) guestsWrap.setAttribute('aria-expanded', 'true');
 }
 
 function closeGuestsDropdown() {
   if (guestsDropdown) guestsDropdown.classList.remove('open');
+  if (guestsWrap) guestsWrap.setAttribute('aria-expanded', 'false');
 }
 
 if (guestsWrap) {
@@ -872,6 +927,15 @@ if (guestsWrap) {
       closeGuestsDropdown();
     } else {
       openGuestsDropdown();
+    }
+  });
+  guestsWrap.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    guestsWrap.click();
+    if (guestsDropdown && guestsDropdown.classList.contains('open')) {
+      var erster = guestsDropdown.querySelector('#adultMinus');
+      if (erster) erster.focus();
     }
   });
 }

@@ -147,11 +147,16 @@
     });
   }
 
+  function toggleLabel() {
+    return SUPPORTED_LANGS[currentLang].native + ', Sprache / Language';
+  }
+
   function buildSelector() {
     var container = document.getElementById('langSelector');
     if (!container) return;
 
-    var html = '<button class="lang-toggle" aria-label="Select language" aria-expanded="false">';
+    // Der Name enthaelt den sichtbaren Text (axe label-content-name-mismatch).
+    var html = '<button class="lang-toggle" aria-label="' + toggleLabel() + '" aria-expanded="false">';
     html += '<span class="lang-current">' + SUPPORTED_LANGS[currentLang].native + '</span>';
     html += '<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>';
     html += '</button>';
@@ -198,6 +203,8 @@
     if (!container) return;
     var currentEl = container.querySelector('.lang-current');
     if (currentEl) currentEl.textContent = SUPPORTED_LANGS[currentLang].native;
+    var toggle = container.querySelector('.lang-toggle');
+    if (toggle) toggle.setAttribute('aria-label', toggleLabel());
     var options = container.querySelectorAll('.lang-option');
     for (var i = 0; i < options.length; i++) {
       var isActive = options[i].getAttribute('data-lang') === currentLang;
