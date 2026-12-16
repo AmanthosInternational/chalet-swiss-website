@@ -92,3 +92,57 @@ test('Befund 8: nach der Antwort ist der Knopf wieder frei, eine verspaetete alt
 test('Cache-Schluessel: js/booking.js kommt mit dem Schluessel dieses Auftrags', () => {
   assert.match(INDEX, /<script src="\.\/js\/booking\.js\?v=20261217strecke" defer><\/script>/);
 });
+
+// Verlauf des Browsers: Eintraege mit Zustand, Zurueck und Vor loesen popstate aus wie im Browser.
+function verlauf(s) {
+  const v = { eintraege: [null], pos: 0 };
+  s.fenster.history.pushState = (zustand) => {
+    v.eintraege = v.eintraege.slice(0, v.pos + 1);
+    v.eintraege.push(structuredClone(zustand));
+    v.pos += 1;
+  };
+  Object.defineProperty(s.fenster.history, 'state', { get: () => v.eintraege[v.pos], configurable: true });
+  const springen = (um) => { v.pos += um; (s.fenster.hoerer.popstate || []).forEach((f) => f({ state: v.eintraege[v.pos] })); };
+  v.zurueck = () => springen(-1);
+  v.vor = () => springen(1);
+  v.schritte = () => v.eintraege.map((z) => (z ? z.amBuchungSchritt : null));
+  return v;
+}
+
+test('Befund 7: Zurueck fuehrt vom Formular zu den Angeboten und zur Suchleiste, Vor wieder zum Formular', async () => {
+  let v;
+  const s = await strecke({ rate: 'STANDARDBB_IBE', vorher: (seite) => { v = verlauf(seite); } });
+  const form = s.doc.getElementById('guestForm');
+  const nachOben = [];
+  s.doc.getElementById('hero').scrollIntoView = () => nachOben.push('hero');
+  assert.deepEqual(v.schritte(), [null, 'angebote', 'formular']);
+  assert.equal(form.style.display, 'block');
+  s.doc.getElementById('guest-first').value = 'Test';
+
+  v.zurueck();
+  assert.equal(form.style.display, 'none', 'Angebote statt Formular');
+  v.zurueck();
+  assert.equal(form.style.display, 'none');
+  assert.deepEqual(nachOben, ['hero'], 'zur Suchleiste');
+  v.vor();
+  v.vor();
+  assert.equal(form.style.display, 'block', 'Vor zeigt das Formular wieder');
+  assert.equal(s.doc.getElementById('guest-first').value, 'Test', 'Eingaben bleiben');
+  assert.match(s.doc.getElementById('confirmBookingBtn').innerHTML, /Weiter zur Zahlung/);
+});
+
+test('Befund 7: eine zweite Suche legt keinen doppelten Eintrag an, eine laufende Buchung bleibt stehen', async () => {
+  let v;
+  const s = await strecke({ vorher: (seite) => { v = verlauf(seite); } });
+  assert.deepEqual(v.schritte(), [null, 'angebote']);
+  s.doc.getElementById('bookingSearchBtn').click();
+  await ruhe();
+  assert.deepEqual(v.schritte(), [null, 'angebote'], 'gleicher Schritt, kein neuer Eintrag');
+
+  let w;
+  const t = await strecke({ rate: 'NONREFBB_IBE', vorher: (seite) => { w = verlauf(seite); } });
+  const form = t.doc.getElementById('guestForm');
+  t.doc.getElementById('confirmBookingBtn').disabled = true;
+  w.zurueck();
+  assert.equal(form.style.display, 'block', 'waehrend die Buchung laeuft, bleibt das Formular');
+});
