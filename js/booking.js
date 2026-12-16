@@ -995,8 +995,25 @@ function showSkeletonCards() {
   offersGrid.innerHTML = html;
 }
 
+// Eine Suche zur Zeit (Befund 8, Stresstest 17.12.2026): ein Doppeltipp auf "Suchen" schickte
+// zwei Abfragen, die der Server nacheinander abarbeitet; der Gast sah das Ergebnis spaeter.
+// Solange eine Suche laeuft, ist der Knopf gesperrt, nach 20 s gibt ihn eine Sicherung frei.
+// Kommt danach noch die Antwort einer aelteren Suche, wird sie verworfen.
+var suchNr = 0;
+var suchSperre = null;
+function sucheSperren(an) {
+  if (!searchBtn) return;
+  clearTimeout(suchSperre);
+  searchBtn.disabled = an;
+  if (!an) { searchBtn.removeAttribute('aria-busy'); return; }
+  searchBtn.setAttribute('aria-busy', 'true');
+  suchSperre = setTimeout(function () { sucheSperren(false); }, 20000);
+}
+
 function fetchOffers() {
   if (!bookingSection || !offersGrid || !offersLoading) return;
+  var nr = ++suchNr;
+  sucheSperren(true);
   bookingSection.style.display = 'block';
   offersGrid.innerHTML = '';
   if (guestForm) guestForm.style.display = 'none';
@@ -1027,6 +1044,8 @@ function fetchOffers() {
     return res.json();
   })
   .then(function (data) {
+    if (nr !== suchNr) return;
+    sucheSperren(false);
     offersLoading.style.display = 'none';
     currentOffers = (data.offers || []).map(normalizeOffer);
     gtmPush('view_offers', {
@@ -1041,6 +1060,8 @@ function fetchOffers() {
     renderOffers(data);
   })
   .catch(function (err) {
+    if (nr !== suchNr) return;
+    sucheSperren(false);
     offersLoading.style.display = 'none';
     gtmPush('booking_error', { error_message: err.message || 'Unknown error', step: 'fetch_offers' });
     var msg = window.t ? window.t('booking.unable_to_check') : 'Verfügbarkeit kann momentan nicht geprüft werden.';

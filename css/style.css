@@ -576,6 +576,12 @@ h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
   border-color: rgba(255,255,255,.8);
 }
 
+/* Waehrend eine Suche laeuft (js/booking.js, sucheSperren) */
+.hero-bb-search[disabled] {
+  cursor: progress;
+  opacity: .7;
+}
+
 /* Nights badge on hero booking bar */
 .hero-booking .nights-badge {
   position: absolute;

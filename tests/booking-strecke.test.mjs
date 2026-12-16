@@ -41,3 +41,54 @@ test('Befund 4, Verdrahtung: die Preisuebersicht nennt die Kurtaxe im Gesamtbetr
   assert.match(html, /<span>Kurtaxe<\/span>/);
   assert.ok(html.includes('inkl. Kurtaxe, wird mit der Zahlung bezahlt'), 'Hinweis unter dem Gesamtbetrag');
 });
+
+const angebotsAbfragen = (s) => s.spur.gets.filter((g) => g.url.includes('/api/offers'));
+
+test('Befund 8: ein zweiter Tipp auf Suchen, solange die Abfrage laeuft, schickt keine zweite', async () => {
+  const s = await strecke({ antwort: (pfad) => (pfad === '/api/offers' ? 'offen' : { status: 200, daten: {} }) });
+  const knopf = s.doc.getElementById('bookingSearchBtn');
+  assert.equal(angebotsAbfragen(s).length, 1, 'der Deep Link sucht einmal');
+  assert.equal(knopf.disabled, true);
+  assert.equal(knopf.getAttribute('aria-busy'), 'true');
+  knopf.click();
+  knopf.click();
+  await ruhe();
+  assert.equal(angebotsAbfragen(s).length, 1, 'Doppeltipp waehrend der Abfrage');
+  // Haengt der Server, gibt die Sicherung den Knopf nach 20 s frei.
+  await s.vor(20000);
+  assert.equal(knopf.disabled, false);
+  knopf.click();
+  await ruhe();
+  assert.equal(angebotsAbfragen(s).length, 2);
+});
+
+test('Befund 8: nach der Antwort ist der Knopf wieder frei, eine verspaetete alte Antwort ueberschreibt nichts', async () => {
+  let alteAntwort;
+  const s = await strecke({
+    vorher: (seite) => {
+      const echt = seite.fenster.fetch;
+      let n = 0;
+      seite.fenster.fetch = (url, init) => {
+        if (String(url).includes('/api/offers') && ++n === 1) {
+          echt(url, init);
+          return new Promise((r) => { alteAntwort = () => r({ ok: true, status: 200, json: () => Promise.resolve({ offers: [] }) }); });
+        }
+        return echt(url, init);
+      };
+    },
+  });
+  const knopf = s.doc.getElementById('bookingSearchBtn');
+  await s.vor(20000);
+  knopf.click();
+  await ruhe();
+  assert.equal(knopf.disabled, false, 'frei nach der Antwort');
+  const grid = s.doc.getElementById('offersGrid').innerHTML;
+  assert.match(grid, /offer-card/);
+  alteAntwort();
+  await ruhe();
+  assert.equal(s.doc.getElementById('offersGrid').innerHTML, grid, 'die alte, leere Antwort wird verworfen');
+});
+
+test('Cache-Schluessel: js/booking.js kommt mit dem Schluessel dieses Auftrags', () => {
+  assert.match(INDEX, /<script src="\.\/js\/booking\.js\?v=20261217strecke" defer><\/script>/);
+});

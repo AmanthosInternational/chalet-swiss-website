@@ -124,8 +124,9 @@ test('Verdrahtung: Zeile vor dem Knopf, Knopf auf pay_continue, alle Ruecksetzun
   assert.equal((SRC.match(/confirmBtn\.innerHTML = confirmBtnHtml\(\);/g) || []).length, 3);
   assert.ok(!/confirmBtn\.innerHTML = '<svg/.test(SRC));
   assert.match(SRC, /box\.style\.display = 'block';\n  updatePayHint\(\);/);
-  // Ausgeliefert wird js/booking.js selbst, mit neuem Cache-Schluessel wie js/zahlung.js.
-  assert.match(index, /js\/booking\.js\?v=20261216zahlknopf/);
+  // Ausgeliefert wird js/booking.js selbst, mit Cache-Schluessel wie js/zahlung.js. Der Wert
+  // wechselt mit jeder Aenderung (Auftrag E: 20261217strecke, geprueft in booking-strecke).
+  assert.match(index, /js\/booking\.js\?v=\d{8}[a-z]+"/);
 });
 
 // Nur auf dieser Website: echter Code auf echten Code. js/deeplink.js waehlt ein Angebot aus der
