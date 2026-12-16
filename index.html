@@ -338,6 +338,7 @@ document.addEventListener('languageChanged', function () {
   <!-- CDN preconnect for Three.js -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
+  <link rel="preload" href="./assets/images/exterior/Interlaken_Dengler_Matthias_893.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="preload" href="/assets/fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <style>@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/PlayfairDisplay.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/Inter.woff2) format('woff2')}</style>
@@ -387,6 +388,7 @@ h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
 .hamburger span { width: 24px; height: 2px; background: var(--color-white); transition: var(--transition); border-radius: 2px; }
 .hero { position: sticky; top: 0px; z-index: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: rgb(26, 26, 26); }
 .hero-bg { position: absolute; inset: 0px; z-index: 1; overflow: hidden; }
+.hero-bg picture { display: block; width: 100%; height: 100%; }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
 .hero > .container { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
 .hero-content { color: var(--color-white); margin-bottom: 3rem; }
@@ -623,7 +625,13 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
   <!-- ========== HERO ========== -->
   <section class="hero" id="hero">
     <div class="hero-bg">
-      <img src="./assets/images/exterior/Interlaken_Dengler_Matthias_893.jpg" alt="Hotel Chalet Swiss Interlaken exterior" loading="eager">
+      <!-- Ladezeit (Befund 10): WebP 140 KB statt JPG 281 KB, gleiche Groesse 1200 x 766; das JPG
+           bleibt fuer Browser ohne WebP. Kleinere Fassungen fehlen mit Absicht: im Hochformat
+           fuellt das Bild die Hoehe (object-fit: cover), am Handy braucht es die volle Breite. -->
+      <picture>
+        <source type="image/webp" srcset="./assets/images/exterior/Interlaken_Dengler_Matthias_893.webp">
+        <img src="./assets/images/exterior/Interlaken_Dengler_Matthias_893.jpg" alt="Hotel Chalet Swiss Interlaken exterior" loading="eager" fetchpriority="high" width="1200" height="766">
+      </picture>
     </div>
     <div class="container">
       <div class="hero-content">
