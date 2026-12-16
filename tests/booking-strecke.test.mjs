@@ -146,3 +146,90 @@ test('Befund 7: eine zweite Suche legt keinen doppelten Eintrag an, eine laufend
   w.zurueck();
   assert.equal(form.style.display, 'block', 'waehrend die Buchung laeuft, bleibt das Formular');
 });
+
+// Kalender und Gaestewahl haengt booking.js an document.body; der Stub liefert fuer querySelector
+// jedes Mal einen neuen Knoten. Hier behaelt jedes Teil seinen Knoten (auch fuer die Hoerer, die
+// beim Bau angehaengt werden), damit der Test liest, was geschrieben wurde.
+function teileFesthalten(seite) {
+  const echt = seite.doc.createElement;
+  seite.doc.createElement = (tag) => {
+    const k = echt(tag);
+    k.teile = {};
+    k.querySelector = (wahl) => (k.teile[wahl] = k.teile[wahl] || echt(tag));
+    return k;
+  };
+}
+const taste = (knoten, key) => knoten.ausloesen('keydown', { key });
+const tagKlick = (kal, tag) => kal.teile['.cal-body'].ausloesen('click', {
+  target: { closest: () => ({ classList: { contains: () => false }, dataset: { day: String(tag) } }) },
+});
+
+test('Befund 9: Datum und Gaeste sind Knoepfe mit Tabulator, Popup-Angabe und Zustand', () => {
+  for (const id of ['daterangeWrap', 'guestsWrap']) {
+    const tag = new RegExp(`<div [^>]*id="${id}"[^>]*>`).exec(INDEX)[0];
+    for (const attr of ['role="button"', 'tabindex="0"', 'aria-haspopup="dialog"', 'aria-expanded="false"']) assert.ok(tag.includes(attr), id + ' ' + attr);
+  }
+  assert.match(INDEX, /id="daterangeWrap"[^>]*aria-controls="calDropdown"/);
+  assert.match(INDEX, /id="guestsWrap"[^>]*aria-controls="guestsDropdown"/);
+});
+
+test('Befund 9: Enter oeffnet den Kalender, jeder Tag traegt das volle Datum, Escape schliesst mit Fokus zurueck', async () => {
+  const s = await strecke({ vorher: teileFesthalten });
+  const wrap = s.doc.getElementById('daterangeWrap');
+  const kal = s.doc.body.kinder.find((k) => k.id === 'calDropdown');
+  assert.equal(kal.getAttribute('role'), 'dialog');
+  taste(wrap, 'Tab');
+  assert.equal(kal.classList.contains('open'), false, 'nur Enter und Leertaste');
+  const ev = taste(wrap, 'Enter');
+  assert.equal(ev.defaultPrevented, true);
+  assert.equal(kal.classList.contains('open'), true);
+  assert.equal(wrap.getAttribute('aria-expanded'), 'true');
+  assert.equal(kal.getAttribute('aria-label'), 'Reisedaten wählen');
+  assert.equal(s.doc.activeElement, kal.teile['.cal-day.selected'], 'Fokus im Kalender');
+  // Wie mit der Maus beginnt ein neuer Durchgang mit der Anreise im laufenden Monat (Stub: 11.01.2027).
+  let tage = kal.teile['.cal-body'].innerHTML;
+  assert.match(tage, /data-day="10" aria-label="Sonntag, 10\. Januar 2027" aria-disabled="true">10<\/button>/);
+  assert.match(tage, /data-day="14" aria-label="Donnerstag, 14\. Januar 2027">14<\/button>/);
+  tagKlick(kal, 20);
+  tage = kal.teile['.cal-body'].innerHTML;
+  assert.match(tage, /data-day="20" aria-label="Mittwoch, 20\. Januar 2027" aria-pressed="true">20<\/button>/);
+  taste(kal, 'Escape');
+  assert.equal(kal.classList.contains('open'), false);
+  assert.equal(wrap.getAttribute('aria-expanded'), 'false');
+  assert.equal(s.doc.activeElement, wrap);
+});
+
+test('Befund 9: Leertaste oeffnet die Gaestewahl, die Knoepfe sagen wofuer, Escape schliesst', async () => {
+  const s = await strecke();
+  const wrap = s.doc.getElementById('guestsWrap');
+  taste(wrap, ' ');
+  const wahl = s.doc.body.kinder.find((k) => k.id === 'guestsDropdown');
+  assert.ok(wahl, 'Gaestewahl gebaut');
+  assert.equal(wahl.classList.contains('open'), true);
+  assert.equal(wahl.getAttribute('role'), 'dialog');
+  assert.equal(wahl.getAttribute('aria-label'), 'Gäste wählen');
+  assert.equal(wrap.getAttribute('aria-expanded'), 'true');
+  for (const text of ['Weniger Erwachsene', 'Mehr Erwachsene', 'Weniger Kinder', 'Mehr Kinder']) assert.ok(wahl.innerHTML.includes(`aria-label="${text}"`), text);
+  assert.ok(!/aria-label="(Weniger|Mehr)"/.test(wahl.innerHTML), 'kein "Weniger" ohne Bezug');
+  taste(wahl, 'Escape');
+  assert.equal(wahl.classList.contains('open'), false);
+  assert.equal(s.doc.activeElement, wrap);
+});
+
+test('Befund 9: neue Texte in beiden Sprachen, Sprachknopf nennt den sichtbaren Text, Kontraste ab 4.5:1', () => {
+  for (const lang of ['de', 'en']) {
+    for (const k of ['cal_dialog', 'guests_dialog', 'guests_fewer_adults', 'guests_more_adults', 'guests_fewer_children', 'guests_more_children']) assert.ok(LOCALES[lang].booking[k], lang + ' ' + k);
+  }
+  const i18n = quelle('js/i18n.js');
+  assert.ok(!i18n.includes('aria-label="Select language"'));
+  assert.match(i18n, /return SUPPORTED_LANGS\[currentLang\]\.native \+ ', Sprache \/ Language';/);
+  const css = quelle('css/style.css');
+  const lum = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const mix = (fg, a) => [0, 2, 4].map((i) => Math.round(a * parseInt(fg.slice(i, i + 2), 16) + (1 - a) * 255).toString(16).padStart(2, '0')).join('');
+  const kontrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const farbe = (sel) => new RegExp(sel.replace(/\./g, '\\.') + ' \\{[^}]*color: #([0-9A-Fa-f]{6})').exec(css)[1];
+  assert.ok(kontrast(farbe('.offer-category.non-refundable'), mix('8b6f47', 0.1)) >= 4.5);
+  assert.ok(kontrast(farbe('.offer-category.refundable'), mix('059669', 0.1)) >= 4.5);
+  assert.ok(kontrast(farbe('.section-alt .section-label'), 'F2EDE6') >= 4.5);
+  assert.match(INDEX, /<script src="\.\/js\/i18n\.js\?v=20261217strecke" defer><\/script>/);
+});

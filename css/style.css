@@ -89,6 +89,11 @@ h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
   background: var(--color-bg-alt);
 }
 
+/* Kontrast (axe, Lighthouse): #8A6E46 auf #F2EDE6 ergab 4.1:1, noetig sind 4.5:1; so 6.0:1. */
+.section-alt .section-label {
+  color: #6E5536;
+}
+
 .section-label {
   font-size: .75rem;
   text-transform: uppercase;
@@ -431,6 +436,13 @@ h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
   font-weight: 400;
   white-space: nowrap;
   transition: color .2s;
+}
+
+/* Tastatur (Befund 9): Datum und Gaeste sind Knoepfe, der Fokus ist auf dem dunklen Bild sichtbar. */
+.hero-bb-field:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .hero-bb-field:hover {
@@ -1671,8 +1683,9 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44,44,44,.85); }
   margin-top: .15rem;
 }
 
-.offer-category.non-refundable { background: rgba(139,111,71,.1); color: var(--color-primary); }
-.offer-category.refundable { background: rgba(5,150,105,.1); color: #059669; }
+/* Kontrast der Etiketten (Befund 9): vorher 4.2:1 und 3.3:1 auf der Toenung, jetzt 6.2:1 und 4.9:1. */
+.offer-category.non-refundable { background: rgba(139,111,71,.1); color: #6E5536; }
+.offer-category.refundable { background: rgba(5,150,105,.1); color: #047857; }
 
 .offer-unit {
   font-family: var(--font-heading);
