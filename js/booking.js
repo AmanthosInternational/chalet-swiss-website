@@ -975,6 +975,7 @@ if (searchBtn) {
       guests: guestsVal,
       source: deepLink ? deepLink.source : null,
     });
+    schrittMerken('angebote');
     fetchOffers();
   });
 }
@@ -1274,6 +1275,7 @@ function selectOffer(index) {
   });
 
   guestForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  schrittMerken('formular');
 }
 
 // Upsell rendering
@@ -1660,6 +1662,53 @@ if (confirmBtn) {
     });
   });
 }
+
+// Zurueck-Taste (Befund 7, Stresstest 17.12.2026): ohne Eintrag im Verlauf fuehrte "Zurueck"
+// nach der Angebotswahl von der Seite weg, "Vor" lud sie neu, Daten und Auswahl waren weg.
+// Suche und Angebotswahl legen je einen Eintrag an (gleiche Adresse, nur der Zustand).
+// "Zurueck" fuehrt vom Formular zu den Angeboten und von dort zur Suchleiste, "Vor" wieder
+// hin; das Formular wird dabei nur ein- und ausgeblendet, Eingaben und Extras bleiben.
+var SCHRITT = 'amBuchungSchritt';
+
+function schrittMerken(schritt) {
+  try {
+    var jetzt = window.history.state;
+    if (jetzt && jetzt[SCHRITT] === schritt) return;
+    var zustand = {};
+    zustand[SCHRITT] = schritt;
+    window.history.pushState(zustand, '');
+  } catch (e) {}
+}
+
+// Laeuft die Buchung oder ist sie angelegt (Formular weg, Zahlschritt sichtbar), bleibt alles stehen.
+function buchungUnterwegs() {
+  if (confirmBtn && confirmBtn.disabled) return true;
+  var aktionen = guestForm && guestForm.querySelector('.form-actions');
+  return !!(aktionen && aktionen.style.display === 'none');
+}
+
+function schrittZeigen(schritt) {
+  if (!guestForm || buchungUnterwegs()) return;
+  if (schritt === 'formular' && selectedOffer && currentOffers.indexOf(selectedOffer) !== -1) {
+    guestForm.style.display = 'block';
+    guestForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (schritt === 'angebote' || schritt === 'formular') {
+    guestForm.style.display = 'none';
+    if (bookingSection && bookingSection.style.display === 'block') bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  // Eintrag von vor der ersten Suche: zur Suchleiste oben, die Angebote bleiben darunter stehen.
+  if (window.location.hash) return;
+  guestForm.style.display = 'none';
+  var oben = document.getElementById('hero');
+  if (oben) oben.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+window.addEventListener('popstate', function (e) {
+  schrittZeigen(e && e.state ? e.state[SCHRITT] : null);
+});
 
 // Cancel button
 if (cancelBtn) {
