@@ -17,6 +17,7 @@ Zahlungslink, der Body geht auf stdout), /api/check-payment und
 Harness laufen ausschliesslich Testdaten.
 """
 import json
+import re
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,7 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "offers-hcsi.json"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 LIVE_API = "'https://amanthos-website-api.onrender.com'"
-BOOKING_TAG = '<script src="./js/booking.js" defer></script>'
+# Mit oder ohne Cache-Schluessel (?v=...), wie index.html ihn gerade traegt.
+BOOKING_TAG = re.compile(r'<script src="\./js/booking\.js(?:\?v=[^"]*)?" defer></script>')
 INJECT = (
     "<script>window.dataLayer=window.dataLayer||[];window.__gtagCalls=[];"
     "window.gtag=function(){window.__gtagCalls.push("
@@ -69,9 +71,10 @@ class Harness(SimpleHTTPRequestHandler):
             if stand in self.ZAHLUNG:
                 Harness.zahlung = stand
             html = (ROOT / "index.html").read_text(encoding="utf-8")
-            if BOOKING_TAG not in html:
+            tag = BOOKING_TAG.search(html)
+            if not tag:
                 raise RuntimeError("Script-Tag fuer booking.js nicht gefunden")
-            html = html.replace(BOOKING_TAG, INJECT + BOOKING_TAG, 1)
+            html = html[:tag.start()] + INJECT + html[tag.start():]
             return self._send(html, "text/html; charset=utf-8")
         if path == "/js/booking.js":
             js = (ROOT / "js" / "booking.js").read_text(encoding="utf-8")
