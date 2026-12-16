@@ -582,9 +582,16 @@ function closeCal() {
   if (hatteFokus && daterangeWrap) daterangeWrap.focus();
 }
 
+// Ein eben geoeffnetes Popup nimmt den Fokus in Chrome erst nach dem naechsten Bild an
+// (gemessen 17.12.2026: sofort nein, zwei Bilder spaeter ja).
+function spaeterFokus(fn) {
+  if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(fn); });
+  else setTimeout(fn, 50);
+}
+
 // Mit der Tastatur geoeffnet: Fokus auf den gewaehlten Tag, sonst heute, sonst den ersten freien.
 function fokusInsKalender() {
-  if (!cal.el) return;
+  if (!cal.el || !cal.el.classList.contains('open')) return;
   var ziel = cal.el.querySelector('.cal-day.selected') || cal.el.querySelector('.cal-day.today:not(.disabled)') ||
     cal.el.querySelector('button.cal-day:not(.disabled)');
   if (ziel) ziel.focus();
@@ -771,7 +778,7 @@ if (daterangeWrap) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     daterangeWrap.click();
-    if (cal.el && cal.el.classList.contains('open')) fokusInsKalender();
+    spaeterFokus(fokusInsKalender);
   });
 }
 
@@ -933,10 +940,11 @@ if (guestsWrap) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     guestsWrap.click();
-    if (guestsDropdown && guestsDropdown.classList.contains('open')) {
+    spaeterFokus(function () {
+      if (!guestsDropdown || !guestsDropdown.classList.contains('open')) return;
       var erster = guestsDropdown.querySelector('#adultMinus');
       if (erster) erster.focus();
-    }
+    });
   });
 }
 
@@ -1771,8 +1779,8 @@ function schrittZeigen(schritt) {
   // Eintrag von vor der ersten Suche: zur Suchleiste oben, die Angebote bleiben darunter stehen.
   if (window.location.hash) return;
   guestForm.style.display = 'none';
-  var oben = document.getElementById('hero');
-  if (oben) oben.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Der Kopf (#hero) ist sticky, scrollIntoView hielte ihn fuer sichtbar und taete nichts.
+  if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.addEventListener('popstate', function (e) {
