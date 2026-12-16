@@ -1436,7 +1436,7 @@ function updatePriceDisplay() {
   html += '<div style="border-top:1px solid var(--color-border,#e5e5e5);margin:.4rem 0;"></div>';
   html += line(tFallback('booking.summary_total', 'Gesamtbetrag'), b.totalCents, { big: true });
   if (b.cityTaxCents > 0) {
-    html += '<div style="font-size:.72rem;color:var(--color-text-muted);margin-top:.3rem;">' + tFallback('booking.citytax_note', 'inkl. Kurtaxe — wird mit der Buchung bezahlt') + '</div>';
+    html += '<div style="font-size:.72rem;color:var(--color-text-muted);margin-top:.3rem;">' + tFallback('booking.citytax_note', 'inkl. Kurtaxe, wird mit der Zahlung bezahlt') + '</div>';
   }
   box.innerHTML = html;
   box.style.display = 'block';
