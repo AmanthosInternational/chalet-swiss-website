@@ -124,9 +124,10 @@ test('Verdrahtung: Zeile vor dem Knopf, Knopf auf pay_continue, alle Ruecksetzun
   assert.equal((SRC.match(/confirmBtn\.innerHTML = confirmBtnHtml\(\);/g) || []).length, 3);
   assert.ok(!/confirmBtn\.innerHTML = '<svg/.test(SRC));
   assert.match(SRC, /box\.style\.display = 'block';\n  updatePayHint\(\);/);
-  // Ausgeliefert wird js/booking.js selbst, mit Cache-Schluessel wie js/zahlung.js. Der Wert
-  // wechselt mit jeder Aenderung (Auftrag E: 20261217strecke, geprueft in booking-strecke).
-  assert.match(index, /js\/booking\.js\?v=\d{8}[a-z]+"/);
+  // Ausgeliefert wird seit Auftrag F2 (17.12.2026) js/booking.min.js, gebaut aus js/booking.js,
+  // mit Cache-Schluessel wie js/zahlung.js. Der Wert wechselt mit jeder Aenderung (geprueft in
+  // booking-min.test.mjs, dort auch, dass das Buendel zur Quelle passt).
+  assert.match(index, /js\/booking\.min\.js\?v=\d{8}[a-z]+"/);
 });
 
 // Nur auf dieser Website: echter Code auf echten Code. js/deeplink.js waehlt ein Angebot aus der

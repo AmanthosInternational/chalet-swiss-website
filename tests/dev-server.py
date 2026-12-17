@@ -7,8 +7,9 @@ legt niemals eine Datei an. Kein Produktivcode, keine Dependency, stdlib pur.
   python3 tests/dev-server.py [port]     # Standard 8080
 
 Umgeschrieben wird beim Ausliefern:
-  index.html      gtag-Stub und der Script-Tag fuer js/deeplink.js vor booking.js
-  js/booking.js   API-Host auf leer, damit alles an die gleiche Origin geht
+  index.html          gtag-Stub und der Script-Tag fuer js/deeplink.js vor booking.min.js
+  js/booking.min.js   API-Host auf leer, damit alles an die gleiche Origin geht (ausgeliefert
+                      wird das Buendel; js/booking.js ebenso, fuer aeltere Staende)
 
 Beantwortet wird zusaetzlich: GET /health, GET /api/offers (aus der Fixture,
 mit ?fixture=empty leer), POST /api/bookings (synthetischer Erfolg mit
@@ -27,8 +28,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "offers-hcsi.json"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 LIVE_API = "'https://amanthos-website-api.onrender.com'"
+LIVE_API_MIN = '"https://amanthos-website-api.onrender.com"'
 # Mit oder ohne Cache-Schluessel (?v=...), wie index.html ihn gerade traegt.
-BOOKING_TAG = re.compile(r'<script src="\./js/booking\.js(?:\?v=[^"]*)?" defer></script>')
+BOOKING_TAG = re.compile(r'<script src="\./js/booking(?:\.min)?\.js(?:\?v=[^"]*)?" defer></script>')
 INJECT = (
     "<script>window.dataLayer=window.dataLayer||[];window.__gtagCalls=[];"
     "window.gtag=function(){window.__gtagCalls.push("
@@ -79,6 +81,12 @@ class Harness(SimpleHTTPRequestHandler):
         if path == "/js/booking.js":
             js = (ROOT / "js" / "booking.js").read_text(encoding="utf-8")
             return self._send(js.replace(LIVE_API, "''", 1),
+                              "application/javascript; charset=utf-8")
+        if path == "/js/booking.min.js":
+            js = (ROOT / "js" / "booking.min.js").read_text(encoding="utf-8")
+            if LIVE_API_MIN not in js:
+                raise RuntimeError("API-Host in booking.min.js nicht gefunden")
+            return self._send(js.replace(LIVE_API_MIN, '""', 1),
                               "application/javascript; charset=utf-8")
         return super().do_GET()
 
