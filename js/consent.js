@@ -26,6 +26,34 @@ var LANG_KEY = 'chaletswiss_lang';
 var FALLBACK_LANG = 'de';
 var STORE_KEY = 'am_consent_analytics';
 
+// Testschalter (Stresstest 17.12.2026, Befund 11; gleicher Kontrakt auf allen drei Websites):
+// ?notrack=1 merkt sich diesen Browser als Testgeraet, ?notrack=0 vergisst ihn. Solange er
+// gemerkt ist, geht kein Ereignis an Plausible (plausible_ignore, das Plausible selbst prueft),
+// Google (Kill-Switch hier, gtag.js laedt nicht, siehe Lader in jeder Seite) oder Meta (meta.js
+// laedt das Pixel nicht). Kein sichtbarer Hinweis; die Einwilligung bleibt, wie sie ist.
+var NOTRACK_KEY = 'amNotrack';
+function testgeraet() {
+  var wahl = null;
+  try {
+    var m = /[?&]notrack=([01])(?:&|#|$)/.exec(String(location.search || ''));
+    if (m) wahl = m[1];
+  } catch (e) {}
+  try {
+    if (wahl === '1') {
+      localStorage.setItem(NOTRACK_KEY, '1');
+      localStorage.setItem('plausible_ignore', 'true');
+    } else if (wahl === '0') {
+      localStorage.removeItem(NOTRACK_KEY);
+      localStorage.removeItem('plausible_ignore');
+    }
+    if (wahl === null) return localStorage.getItem(NOTRACK_KEY) === '1';
+  } catch (e) { /* Privatmodus: gilt dann nur fuer diesen Aufruf */ }
+  return wahl === '1';
+}
+var NOTRACK = testgeraet();
+window.amNotrack = NOTRACK;
+if (NOTRACK) { window['ga-disable-' + GA4_ID] = true; }
+
 // EWR (EU-27 plus IS/LI/NO) und das Vereinigte Koenigreich. Die Schweiz steht
 // hier bewusst NICHT drin -- siehe Regelwerk oben.
 var OPT_IN_REGIONEN = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI',
@@ -140,7 +168,7 @@ function clearGoogleCookies() {
 function anwenden(zustand) {
   try {
     if (zustand === 'granted') {
-      window['ga-disable-' + GA4_ID] = false;
+      window['ga-disable-' + GA4_ID] = NOTRACK; // false, ausser auf einem Testgeraet
       gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     } else if (zustand === 'denied') {
       window['ga-disable-' + GA4_ID] = true;

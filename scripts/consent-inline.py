@@ -33,14 +33,15 @@ LOADER = """    <script>
       function gtag(){{dataLayer.push(arguments);}}
       gtag('js', new Date());
       gtag('config', '{id}');
-      // gtag.js wiegt 183 KB uebertragen. Bei Ablehnung wurde es bisher trotzdem
+{weitere}      // gtag.js wiegt 183 KB uebertragen. Bei Ablehnung wurde es bisher trotzdem
       // geholt und danach vom ga-disable-Kill-Switch stillgelegt. Jetzt kommt es
       // nur, wenn keine Ablehnung gespeichert ist; wer spaeter zustimmt, bekommt
       // es ueber am:consent-change sofort nachgereicht.
       (function () {{
         var geholt = false;
         function laden() {{
-          if (geholt) return;
+          // Testgeraet (?notrack=1, gesetzt von consent.js): gtag.js gar nicht holen.
+          if (geholt || window.amNotrack) return;
           geholt = true;
           var s = document.createElement('script');
           s.async = true;
@@ -75,8 +76,12 @@ def umbauen(pfad, consent_js, gid):
     muster = re.compile(
         r'[ \t]*<script>\s*\n?\s*window\.dataLayer = window\.dataLayer \|\| \[\];.*?</script>',
         re.S)
-    if muster.search(t):
-        t = muster.sub(LOADER.format(id=gid), t, count=1)
+    treffer = muster.search(t)
+    if treffer:
+        # Weitere Ziele im alten Block (etwa gtag('config', 'AW-...')) bleiben erhalten.
+        weitere = ''.join(f"      gtag('config', '{z}');\n"
+                          for z in re.findall(r"gtag\('config', '([^']+)'\);", treffer.group(0)) if z != gid)
+        t = muster.sub(lambda _: LOADER.format(id=gid, weitere=weitere), t, count=1)
 
     # 3. consent.js inline, zwischen Markern, damit ein erneuter Lauf sie findet.
     inline = f'{START}\n  <script>{consent_js}</script>\n  {ENDE}'

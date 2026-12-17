@@ -172,7 +172,8 @@
   // ---- Pixel ---------------------------------------------------------------
 
   function pixelLaden() {
-    if (geladen || !PIXEL_ID) { return; }
+    // Testgeraet (?notrack=1, gesetzt von consent.js): kein Pixel, auch mit Einwilligung.
+    if (geladen || !PIXEL_ID || window.amNotrack) { return; }
     geladen = true;
     try {
       /* eslint-disable */
@@ -227,7 +228,7 @@
 
   function event(name, data, opts) {
     // Ohne Pixel oder ohne Zustimmung passiert nichts. Bewusst still.
-    if (!PIXEL_ID || !zustimmung() || typeof window.fbq !== 'function') { return; }
+    if (!PIXEL_ID || window.amNotrack || !zustimmung() || typeof window.fbq !== 'function') { return; }
     var bau = EREIGNISSE[name];
     if (!bau) { return; }  // alles nicht Gelistete bleibt bei uns
     try {
