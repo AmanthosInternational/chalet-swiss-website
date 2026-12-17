@@ -91,8 +91,11 @@ test('Befund 8: nach der Antwort ist der Knopf wieder frei, eine verspaetete alt
   assert.equal(s.doc.getElementById('offersGrid').innerHTML, grid, 'die alte, leere Antwort wird verworfen');
 });
 
-test('Cache-Schluessel: js/booking.js kommt mit dem Schluessel dieses Auftrags', () => {
-  assert.match(INDEX, /<script src="\.\/js\/booking\.js\?v=20261217strecke" defer><\/script>/);
+test('Cache-Schluessel: booking kommt mit einem Schluessel nach diesem Auftrag', () => {
+  // Geaendert mit Auftrag F2 (17.12.2026): ausgeliefert wird js/booking.min.js mit eigenem
+  // Schluessel (geprueft in booking-min.test.mjs); hier bleibt, dass der Stand vor E nicht zurueckkommt.
+  assert.match(INDEX, /<script src="\.\/js\/booking\.min\.js\?v=\d{8}[a-z]+" defer><\/script>/);
+  assert.ok(!INDEX.includes('booking.js?v=20261216zahlknopf'));
 });
 
 // Verlauf des Browsers: Eintraege mit Zustand, Zurueck und Vor loesen popstate aus wie im Browser.
