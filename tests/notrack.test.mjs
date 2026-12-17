@@ -124,13 +124,9 @@ test('alle sechs Seiten tragen denselben Schalter wie js/consent.js', () => {
     assert.ok(inline.includes(block), name + ': Schalter im Consent-Block');
     assert.match(html, /if \(geholt \|\| window\.amNotrack\) return;/, name + ': gtag-Lader');
     assert.match(html, /<script defer src="\.?\/js\/meta\.js\?v=20261217notrack"><\/script>/, name + ': meta.js mit Schluessel');
-    // Inline gleich js/consent.js bis auf die zwei sichtbaren Bannertexte: der Text mit Google Ads
-    // (consent.js seit 24.09.2026) ist nie live gegangen; der Kontrakt laesst Texte unveraendert,
-    // die Entscheidung liegt beim Inhaber (Merge-Karte zu Auftrag F2).
-    const a = inline.split('\n');
-    const q = src.split('\n');
-    assert.equal(a.length, q.length, name);
-    const anders = a.filter((z, i) => z !== q[i]).map((z) => z.trim().slice(0, 6));
-    assert.ok(anders.length <= 2 && anders.every((z) => z === "text: "), name + ': ' + anders.join());
+    // Inline gleich js/consent.js, Zeichen fuer Zeichen. Bis F2 fehlte im Banner der Text mit
+    // Google Ads (consent.js seit 24.09.2026, nie eingetragen); live genommen nach K-3426 a.
+    assert.equal(inline, src, name + ': Consent-Block weicht von js/consent.js ab, scripts/consent-inline.py laufen lassen');
+    assert.match(inline, /Meta-Pixel und Google Ads/);
   }
 });
