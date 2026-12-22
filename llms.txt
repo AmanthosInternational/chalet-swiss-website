@@ -38,7 +38,7 @@ Verfügbarkeitssuche auf der Startseite ausgepreist.
 ## Im Zimmerpreis enthalten
 
 - Frühstücksbuffet
-- Servicegebühren, Taxen und Mehrwertsteuer
+- Servicegebühren und Mehrwertsteuer; die Kurtaxe kommt dazu
 - WLAN im ganzen Haus
 - Finnische Sauna, kostenlos für Hotelgäste
 - Hunde übernachten kostenlos, im Frühstücksraum sind sie nicht erlaubt
@@ -75,6 +75,8 @@ Wein (CHF 99.90 für zwei Personen), Walliser Raclette, Flammkuchen und Pizza
 - [Impressum](https://chalet-swiss.ch/impressum.html): Betreibergesellschaft und
   rechtliche Angaben.
 - [Datenschutz](https://chalet-swiss.ch/datenschutz.html): Datenschutzerklärung.
+- [AGB](https://chalet-swiss.ch/agb.html): Bedingungen für Direktbuchungen.
+- [Terms](https://chalet-swiss.ch/terms.html): AGB auf Englisch.
 - [Imprint](https://chalet-swiss.ch/imprint.html): Impressum auf Englisch.
 - [Privacy policy](https://chalet-swiss.ch/privacy.html): Datenschutz auf Englisch.
 

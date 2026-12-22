@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { quelle } from './zahlung-stub.mjs';
 
 const GA = 'G-XKDQLKRSJF';
-const SEITEN = ['index.html', '404.html', 'datenschutz.html', 'impressum.html', 'imprint.html', 'privacy.html'];
+const SEITEN = ['index.html', '404.html', 'datenschutz.html', 'impressum.html', 'imprint.html', 'privacy.html', 'agb.html', 'terms.html'];
 const INDEX = quelle('index.html');
 const CONSENT = /consent:inline:start[^\n]*\n {2}<script>([\s\S]*?)<\/script>\n {2}<!-- consent:inline:end/.exec(INDEX)[1];
 const LADER = /<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];([\s\S]*?)<\/script>/.exec(INDEX)[0]
