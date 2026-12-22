@@ -25,7 +25,7 @@ test('booking.min.js ist aus dem aktuellen js/booking.js gebaut', () => {
 });
 
 test('index.html laedt das Buendel mit Schluessel und nicht mehr die Quelle', () => {
-  assert.match(INDEX, /<script src="\.\/js\/booking\.min\.js\?v=20261217notrack" defer><\/script>/);
+  assert.match(INDEX, /<script src="\.\/js\/booking\.min\.js\?v=20261222zahlseite" defer><\/script>/);
   assert.ok(!/js\/booking\.js["?]/.test(INDEX), 'js/booking.js darf nicht mehr eingebunden sein');
 });
 

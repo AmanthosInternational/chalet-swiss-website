@@ -1558,6 +1558,7 @@ function payHintText() {
   var fee = selectedOffer.cancellationFee || {};
   var due = selectedOffer.category !== 'Non-Refundable' && fee.dueDateTime ? formatPolicyDate(fee.dueDateTime) : '';
   if (due) text += ' ' + tFallback('booking.pay_hint_free_until', 'Kostenlose Stornierung bis {datum}.').replace('{datum}', due);
+  text += ' ' + tFallback('booking.pay_hint_language', 'Die Zahlungsseite erscheint in der Sprache Ihres Browsers, Sie können sie dort umstellen.');
   return text;
 }
 function updatePayHint() {

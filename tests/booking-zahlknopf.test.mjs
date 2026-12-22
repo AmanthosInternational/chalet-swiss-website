@@ -64,6 +64,11 @@ function seite({ angebot = REFUNDABLE, cents = 47280, sprache = 'de', frist = 90
   return { hint, btn, ctx };
 }
 
+// Ohne ?lang oder Umschreiben der Adresse: die Zahlungsseite folgt der Browsersprache.
+const SPRACHE = {
+  de: 'Die Zahlungsseite erscheint in der Sprache Ihres Browsers, Sie können sie dort umstellen.',
+  en: 'The payment page opens in your browser\'s language, you can change it there.',
+};
 const knopftext = (html) => html.replace(/<svg[\s\S]*<\/svg>\s*/, '');
 
 // Abweichung von Mulin: der Knopf schreibt den Betrag wie die Preisuebersicht dieser Seite, mit
@@ -78,14 +83,14 @@ test('Knopf: "Weiter zur Zahlung" mit Gesamtbetrag, Deutsch und Englisch', () =>
 test('Hinweis bei erstattbarer Rate: volle Zahlung per Karte, 90 Minuten, Stornofrist aus dem Angebot', () => {
   const { hint } = seite();
   assert.equal(hint.hidden, false);
-  assert.equal(hint.textContent, 'Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach 90 Minuten. Kostenlose Stornierung bis 20.01.2027.');
-  assert.equal(seite({ sprache: 'en' }).hint.textContent, 'You pay the full amount by card now. Without payment the reservation expires after 90 minutes. Free cancellation until 20.01.2027.');
+  assert.equal(hint.textContent, 'Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach 90 Minuten. Kostenlose Stornierung bis 20.01.2027. ' + SPRACHE.de);
+  assert.equal(seite({ sprache: 'en' }).hint.textContent, 'You pay the full amount by card now. Without payment the reservation expires after 90 minutes. Free cancellation until 20.01.2027. ' + SPRACHE.en);
 });
 
 test('Hinweis bei nicht erstattbarer Rate oder ohne Frist im Angebot: keine Stornofrist', () => {
   assert.ok(!/Stornierung/.test(seite({ angebot: NONREF }).hint.textContent));
   assert.ok(!/Stornierung/.test(seite({ angebot: { category: 'Refundable' } }).hint.textContent));
-  assert.match(seite({ angebot: NONREF }).hint.textContent, /90 Minuten\.$/);
+  assert.match(seite({ angebot: NONREF }).hint.textContent, /90 Minuten\. Die Zahlungsseite [^.]+\.$/);
 });
 
 test('die Frist kommt aus js/zahlung.js, fehlt das Modul, gelten 90 Minuten', () => {
@@ -109,7 +114,7 @@ test('waehrend die Buchung laeuft, bleibt der Fortschrittstext auf dem Knopf', (
 test('keine Aussage, die der Code nicht kennt: keine weiteren Zahlarten in den Texten', () => {
   for (const lang of ['de', 'en']) {
     const b = LOCALES[lang].booking;
-    for (const key of ['pay_continue', 'pay_hint', 'pay_hint_free_until']) assert.ok(b[key], lang + ' ' + key);
+    for (const key of ['pay_continue', 'pay_hint', 'pay_hint_free_until', 'pay_hint_language']) assert.ok(b[key], lang + ' ' + key);
     assert.ok(!/twint|paypal|apple|google pay|rechnung|invoice/i.test(b.pay_hint), lang);
     assert.ok(b.pay_hint.includes('{frist}') && b.pay_hint_free_until.includes('{datum}'), lang);
   }
@@ -156,7 +161,7 @@ for (const [code, kinder] of [['NONREFBB_IBE', 0], ['STANDARDBB_IBE', 0], ['STAN
     assert.equal(knopf, 'Weiter zur Zahlung\u00a0· ' + gesamt);
     assert.equal(hint.hidden, false);
     assert.match(hint.textContent, /nach 90 Minuten\./);
-    assert.equal(/Kostenlose Stornierung bis \d\d\.\d\d\.\d{4}\.$/.test(hint.textContent), code === 'STANDARDBB_IBE');
+    assert.equal(/Kostenlose Stornierung bis \d\d\.\d\d\.\d{4}\. Die Zahlungsseite /.test(hint.textContent), code === 'STANDARDBB_IBE');
     for (const [id, wert] of [['guest-first', 'Test'], ['guest-last', 'Gast'], ['guest-email', 'gast@example.com'], ['guest-phone', '']]) {
       s.doc.getElementById(id).value = wert;
     }
