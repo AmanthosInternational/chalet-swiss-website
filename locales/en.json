@@ -108,8 +108,8 @@
   "pricing": {
     "section_label": "Prices & Reservation",
     "title": "Prices and Reservation",
-    "subtitle": "All room prices include breakfast buffet, service charges, taxes, and VAT.",
-    "includes": "Breakfast buffet, service charges, taxes & VAT included",
+    "subtitle": "All room prices include breakfast buffet, service charges and VAT. City tax is added.",
+    "includes": "Breakfast buffet, service charges & VAT included, plus city tax",
     "dogs": "Dogs stay free — please note they are not allowed in the breakfast room",
     "loyalty": "Loyalty discount: 11% off from your reservation",
     "per_night": "/night",
@@ -199,6 +199,7 @@
     "pay_hint": "You pay the full amount by card now. Without payment the reservation expires after {frist} minutes.",
     "pay_hint_free_until": "Free cancellation until {datum}.",
     "pay_hint_language": "The payment page opens in your browser's language, you can change it there.",
+    "terms_note": "Our terms and conditions apply.",
     "cancel": "Cancel",
     "night": "night",
     "nights": "nights",
@@ -322,7 +323,7 @@
     "q3": "What are the check-in and check-out times?",
     "a3": "Check-in is possible from 15:00, check-out is until 11:00.",
     "q4": "What is included in the room rate?",
-    "a4": "All room rates include the breakfast buffet, service charges, taxes and VAT. Wi-Fi is free throughout the house.",
+    "a4": "All room rates include the breakfast buffet, service charges and VAT. City tax is added. Wi-Fi is free throughout the house.",
     "q5": "How much does a night at Hotel Chalet Swiss cost?",
     "a5": "The single room is bookable from CHF 99 per night, the double room with balcony from CHF 169 per night and the family room with four beds from CHF 259 per night. The breakfast buffet is included in every rate.",
     "q6": "How far is the hotel from Interlaken West station?",
@@ -350,7 +351,8 @@
     "contact_title": "Contact",
     "rights": "All rights reserved.",
     "privacy": "Privacy Policy",
-    "imprint": "Imprint"
+    "imprint": "Imprint",
+    "terms": "Terms"
   },
   "cookies": {
     "text": "We use essential cookies for functionality. No tracking cookies.",

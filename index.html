@@ -565,7 +565,7 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
         "name": "Was ist im Zimmerpreis enthalten?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren, Taxen und die Mehrwertsteuer. WLAN ist im ganzen Haus gratis."
+          "text": "Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren und die Mehrwertsteuer. Die Kurtaxe kommt dazu. WLAN ist im ganzen Haus gratis."
         }
       },
       {
@@ -751,6 +751,8 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
 
         <!-- Zeile vor dem letzten Knopf: volle Zahlung jetzt, Frist, Stornofrist (js/booking.js) -->
         <p id="payHint" hidden style="margin:1rem 0 .75rem;font-size:.9rem;line-height:1.5;color:var(--color-text);"></p>
+        <!-- Eigene AGB, neuer Tab, damit die Buchung offen bleibt -->
+        <p id="payTerms" style="margin:0 0 .75rem;font-size:.9rem;line-height:1.5;"><a href="./agb.html" target="_blank" rel="noopener" data-i18n="booking.terms_note" style="text-decoration:underline;color:var(--color-text);">Es gelten unsere Allgemeinen Geschäftsbedingungen (AGB).</a></p>
 
         <div class="form-actions" style="flex-wrap:wrap;">
           <button class="btn btn-accent btn-lg" id="confirmBookingBtn" style="flex:1 1 16rem;white-space:normal;text-align:center;line-height:1.3;">
@@ -827,12 +829,12 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
     <div class="container">
       <p class="section-label" data-num="02b" data-animate data-i18n="pricing.section_label">Preise & Reservation</p>
       <h2 class="section-title" data-animate data-i18n="pricing.title">Preise und Reservation</h2>
-      <p class="section-subtitle" data-animate data-i18n="pricing.subtitle">Alle Zimmerpreise beinhalten Frühstücksbuffet, Servicegebühren, Taxen und MwSt.</p>
+      <p class="section-subtitle" data-animate data-i18n="pricing.subtitle">Alle Zimmerpreise beinhalten Frühstücksbuffet, Servicegebühren und MwSt. Die Kurtaxe kommt dazu.</p>
 
       <div class="pricing-info" data-animate>
         <div class="pricing-note">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <span data-i18n="pricing.includes">Frühstücksbuffet, Servicegebühren, Taxen & MwSt. inklusive</span>
+          <span data-i18n="pricing.includes">Frühstücksbuffet, Servicegebühren & MwSt. inklusive, zuzüglich Kurtaxe</span>
         </div>
         <div class="pricing-note">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
@@ -1189,7 +1191,7 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
         </div>
         <div class="faq-item">
           <h3 class="faq-question" data-i18n="faq.q4">Was ist im Zimmerpreis enthalten?</h3>
-          <p class="faq-answer" data-i18n="faq.a4">Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren, Taxen und die Mehrwertsteuer. WLAN ist im ganzen Haus gratis.</p>
+          <p class="faq-answer" data-i18n="faq.a4">Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren und die Mehrwertsteuer. Die Kurtaxe kommt dazu. WLAN ist im ganzen Haus gratis.</p>
         </div>
         <div class="faq-item">
           <h3 class="faq-question" data-i18n="faq.q5">Was kostet eine Übernachtung im Hotel Chalet Swiss?</h3>
@@ -1273,6 +1275,7 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
         <div class="footer-legal">
           <a href="./datenschutz.html" data-i18n="footer.privacy">Datenschutz</a>
           <a href="./impressum.html" data-i18n="footer.imprint">Impressum</a>
+          <a href="./agb.html" data-i18n="footer.terms">AGB</a>
         </div>
       </div>
     </div>
@@ -1305,7 +1308,8 @@ body.hero-light .nav.scrolled .lang-toggle { color: rgba(44, 44, 44, 0.85); }
     // auf die Fassung der gerade aktiven Sprache. Die Sprache haelt js/i18n.js im
     // localStorage unter chaletswiss_lang und meldet jeden Wechsel per languageChanged.
     (function () {
-      var PAARE = { './datenschutz.html': './privacy.html', './impressum.html': './imprint.html' };
+      var PAARE = { './datenschutz.html': './privacy.html', './impressum.html': './imprint.html',
+        './agb.html': './terms.html' };
       function sync(lang) {
         var en = lang === 'en';
         Object.keys(PAARE).forEach(function (de) {

@@ -108,8 +108,8 @@
   "pricing": {
     "section_label": "Preise & Reservation",
     "title": "Preise und Reservation",
-    "subtitle": "Alle Zimmerpreise beinhalten Frühstücksbuffet, Servicegebühren, Taxen und MwSt.",
-    "includes": "Frühstücksbuffet, Servicegebühren, Taxen & MwSt. inklusive",
+    "subtitle": "Alle Zimmerpreise beinhalten Frühstücksbuffet, Servicegebühren und MwSt. Die Kurtaxe kommt dazu.",
+    "includes": "Frühstücksbuffet, Servicegebühren & MwSt. inklusive, zuzüglich Kurtaxe",
     "dogs": "Hunde übernachten kostenlos — bitte beachten Sie, dass Hunde im Frühstücksraum nicht erlaubt sind",
     "loyalty": "Treuerabatt: 11% Rabatt auf Ihre Reservation",
     "per_night": "/Nacht",
@@ -199,6 +199,7 @@
     "pay_hint": "Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach {frist} Minuten.",
     "pay_hint_free_until": "Kostenlose Stornierung bis {datum}.",
     "pay_hint_language": "Die Zahlungsseite erscheint in der Sprache Ihres Browsers, Sie können sie dort umstellen.",
+    "terms_note": "Es gelten unsere Allgemeinen Geschäftsbedingungen (AGB).",
     "cancel": "Abbrechen",
     "night": "Nacht",
     "nights": "Nächte",
@@ -322,7 +323,7 @@
     "q3": "Wann sind Check-in und Check-out?",
     "a3": "Check-in ist ab 15:00 Uhr möglich, Check-out bis 11:00 Uhr.",
     "q4": "Was ist im Zimmerpreis enthalten?",
-    "a4": "Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren, Taxen und die Mehrwertsteuer. WLAN ist im ganzen Haus gratis.",
+    "a4": "Alle Zimmerpreise beinhalten das Frühstücksbuffet, Servicegebühren und die Mehrwertsteuer. Die Kurtaxe kommt dazu. WLAN ist im ganzen Haus gratis.",
     "q5": "Was kostet eine Übernachtung im Hotel Chalet Swiss?",
     "a5": "Das Einzelzimmer ist ab CHF 99 pro Nacht buchbar, das Doppelzimmer mit Balkon ab CHF 169 pro Nacht und das Familienzimmer mit vier Betten ab CHF 259 pro Nacht. Das Frühstücksbuffet ist in jedem Preis enthalten.",
     "q6": "Wie weit ist es vom Hotel zum Bahnhof Interlaken West?",
@@ -350,7 +351,8 @@
     "contact_title": "Kontakt",
     "rights": "Alle Rechte vorbehalten.",
     "privacy": "Datenschutz",
-    "imprint": "Impressum"
+    "imprint": "Impressum",
+    "terms": "AGB"
   },
   "cookies": {
     "text": "Wir verwenden essentielle Cookies für die Funktionalität. Keine Tracking-Cookies.",

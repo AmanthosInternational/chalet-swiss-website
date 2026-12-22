@@ -134,6 +134,8 @@ jobs:
           "$SITE_URL/impressum.html"
           "$SITE_URL/privacy.html"
           "$SITE_URL/imprint.html"
+          "$SITE_URL/agb.html"
+          "$SITE_URL/terms.html"
 
   gsc:
     name: Search-Console-Verifikation

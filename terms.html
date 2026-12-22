@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms and Conditions | Hotel Chalet Swiss Interlaken</title>
+  <meta name="description" content="General terms and conditions for direct bookings at Hotel Chalet Swiss, Interlaken.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://chalet-swiss.ch/terms.html">
+  <link rel="alternate" hreflang="de" href="https://chalet-swiss.ch/agb.html">
+  <link rel="alternate" hreflang="en" href="https://chalet-swiss.ch/terms.html">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="icon" type="image/png" href="./assets/logos/Chalet-Swiss-Logo-Red.webp">
+  <meta name="theme-color" content="#8B6F47">
+  <style>
+    .legal-nav {
+      position: sticky;
+      top: 0;
+      background: var(--color-surface);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+      z-index: 100;
+    }
+    .legal-nav .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: .9rem 1.5rem;
+      gap: 1.25rem;
+    }
+    .legal-nav img { height: 46px; width: auto; }
+    .legal-nav .nav-actions { display: flex; align-items: center; gap: 1.25rem; }
+    .legal-nav a.back,
+    .legal-nav a.lang-switch {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      white-space: nowrap;
+    }
+    .legal-nav a.back:hover,
+    .legal-nav a.lang-switch:hover { text-decoration: underline; }
+    .legal-page { padding: 3.5rem 0 5rem; background: var(--color-bg); }
+    .legal-container { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+    .legal-page h1 {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: var(--color-text);
+      margin-bottom: 2rem;
+    }
+    .legal-page h1 { hyphens: auto; }
+    .legal-page ul { margin: 0 0 1rem 1.2rem; list-style: disc; }
+    .legal-page h2 {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      color: var(--color-text);
+      margin: 2.2rem 0 .6rem;
+    }
+    .legal-page p,
+    .legal-page li {
+      color: var(--color-text-muted);
+      line-height: 1.75;
+      font-family: var(--font-body);
+    }
+    .legal-page p { margin-bottom: 1rem; }
+    .legal-page address {
+      font-style: normal;
+      color: var(--color-text-muted);
+      line-height: 1.75;
+      font-family: var(--font-body);
+      margin-bottom: 1rem;
+    }
+    .legal-page a { color: var(--color-primary); }
+    .legal-page .stand {
+      margin-top: 2.5rem;
+      font-size: .9rem;
+      color: var(--color-text-muted);
+    }
+  </style>
+  <!-- Sentry: error + performance monitoring. Config in js/sentry-init.js -->
+  <script src="https://browser.sentry-cdn.com/10.68.0/bundle.tracing.min.js"
+          integrity="sha384-IDGicfmkFBjzbyXFRgxkdVAjmPeBqxWZUv7oUbKSCAc+OEMdNXzrciXnPJzd17Xc"
+          crossorigin="anonymous" defer></script>
+  <script src="./js/sentry-init.js" defer></script>
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://plausible.io/js/pa-9YDotNQpXnbt0khcohnib.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+
+  <!-- Google Analytics 4 (eigene Property). consent.js MUSS synchron und vor dem
+       gtag-Loader stehen, sonst konfiguriert sich gtag ohne Consent-Defaults. -->
+  <!-- consent:inline:start (erzeugt aus js/consent.js, siehe scripts/consent-inline.py) -->
+  <script>/*
+ * Chalet Swiss -- Consent Mode v2 und Cookie-Hinweis.
+ *
+ * Diese Datei laedt SYNCHRON und VOR dem gtag-Loader. Nur so stehen die
+ * Consent-Defaults fest, bevor Google Analytics sich konfiguriert. Kein defer,
+ * kein async, kein Verschieben ans Seitenende.
+ *
+ * Regelwerk:
+ *   - EWR und Vereinigtes Koenigreich: nichts messen, bis der Gast zustimmt.
+ *   - Rest der Welt inklusive Schweiz: messen erlaubt, Widerspruch jederzeit
+ *     moeglich (das revDSG verlangt keine vorherige Einwilligung).
+ *   - Werbe-Signale sind ueberall und dauerhaft aus. Es gibt keine
+ *     Ads-Verknuepfung, damit auch keine DoubleClick-Cookies.
+ *   - Ablehnen heisst wirklich nicht messen: zusaetzlich zum Consent-Update
+ *     setzen wir Googles offiziellen Kill-Switch ga-disable-<Mess-ID>. Ohne ihn
+ *     liefen im "advanced"-Modus weiter cookielose Pings.
+ *
+ * Alles laeuft in try/catch. Ist localStorage gesperrt, verhaelt sich die Seite
+ * wie "noch keine Wahl"; die Datei wirft nie und blockiert nie das Rendern.
+ */
+(function () {
+'use strict';
+
+var GA4_ID = 'G-XKDQLKRSJF';
+var LANG_KEY = 'chaletswiss_lang';
+var FALLBACK_LANG = 'de';
+var STORE_KEY = 'am_consent_analytics';
+
+// Testschalter (Stresstest 17.12.2026, Befund 11; gleicher Kontrakt auf allen drei Websites):
+// ?notrack=1 merkt sich diesen Browser als Testgeraet, ?notrack=0 vergisst ihn. Solange er
+// gemerkt ist, geht kein Ereignis an Plausible (plausible_ignore, das Plausible selbst prueft),
+// Google (Kill-Switch hier, gtag.js laedt nicht, siehe Lader in jeder Seite) oder Meta (meta.js
+// laedt das Pixel nicht). Kein sichtbarer Hinweis; die Einwilligung bleibt, wie sie ist.
+var NOTRACK_KEY = 'amNotrack';
+function testgeraet() {
+  var wahl = null;
+  try {
+    var m = /[?&]notrack=([01])(?:&|#|$)/.exec(String(location.search || ''));
+    if (m) wahl = m[1];
+  } catch (e) {}
+  try {
+    if (wahl === '1') {
+      localStorage.setItem(NOTRACK_KEY, '1');
+      localStorage.setItem('plausible_ignore', 'true');
+    } else if (wahl === '0') {
+      localStorage.removeItem(NOTRACK_KEY);
+      localStorage.removeItem('plausible_ignore');
+    }
+    if (wahl === null) return localStorage.getItem(NOTRACK_KEY) === '1';
+  } catch (e) { /* Privatmodus: gilt dann nur fuer diesen Aufruf */ }
+  return wahl === '1';
+}
+var NOTRACK = testgeraet();
+window.amNotrack = NOTRACK;
+if (NOTRACK) { window['ga-disable-' + GA4_ID] = true; }
+
+// EWR (EU-27 plus IS/LI/NO) und das Vereinigte Koenigreich. Die Schweiz steht
+// hier bewusst NICHT drin -- siehe Regelwerk oben.
+var OPT_IN_REGIONEN = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI',
+  'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT',
+  'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB'];
+
+// Sichtbare Texte als HTML-Entities statt als Umlaute: Diese Datei wird in
+// index.html VOR <meta charset> geladen, die Zeichenkodierung des Dokuments
+// steht an der Stelle also noch nicht fest. Entities loest der HTML-Parser auf
+// und sind davon unabhaengig.
+var TEXTE = {
+  de: {
+    label: 'Hinweis zur Reichweitenmessung',
+    text: 'Wir messen die Nutzung dieser Website mit Google Analytics 4 und den Erfolg unserer Werbung mit dem Meta-Pixel und Google Ads. Den Meta-Pixel und die Werbe-Cookies von Google Ads laden wir erst nach Ihrer Zustimmung. Ihre Wahl gilt f&uuml;r diesen Browser und l&auml;sst sich jederzeit &auml;ndern.',
+    accept: 'Akzeptieren',
+    deny: 'Ablehnen',
+    link: 'Datenschutz',
+    href: '/datenschutz.html'
+  },
+  en: {
+    label: 'Audience measurement notice',
+    text: 'We measure how this website is used with Google Analytics 4, and how our advertising performs with the Meta pixel and Google Ads. The Meta pixel and Google Ads advertising cookies are only used once you agree. Your choice applies to this browser and can be changed at any time.',
+    accept: 'Accept',
+    deny: 'Decline',
+    link: 'Privacy policy',
+    href: '/privacy.html'
+  }
+};
+
+// Beide Schaltflaechen teilen sich eine Klasse: gleiche Groesse, gleiche Ebene,
+// keine Vorbelegung. Ein Ablehnen-Knopf, der kleiner oder blasser ist als der
+// Akzeptieren-Knopf, waere genau das Dark Pattern, das hier nicht sein soll.
+var STIL = [
+  '.am-consent{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#2C2C2C;color:#FAF8F5;padding:1rem 1.25rem;font:400 .9rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;box-shadow:0 -2px 12px rgba(0,0,0,.25)}',
+  '.am-consent-inner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between}',
+  '.am-consent-text{margin:0;flex:1 1 20rem;color:#FAF8F5}',
+  '.am-consent-actions{display:flex;gap:.6rem;flex-wrap:wrap}',
+  '.am-consent-btn{font:inherit;min-width:9rem;padding:.6rem 1.4rem;border:1px solid #FAF8F5;border-radius:2px;background:transparent;color:#FAF8F5;cursor:pointer}',
+  '.am-consent-btn:hover,.am-consent-btn:focus{background:#FAF8F5;color:#2C2C2C}',
+  '.am-consent-link{color:#FAF8F5;text-decoration:underline;white-space:nowrap}'
+].join('');
+
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+if (typeof window.gtag !== 'function') { window.gtag = gtag; }
+
+// 1. Global-Default: alle Nicht-EWR inklusive Schweiz duerfen gemessen werden,
+//    Werbe-Signale bleiben ueberall aus.
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'granted'
+});
+
+// 2. Regional-Default EWR und UK: alles denied bis zur echten Wahl.
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  region: OPT_IN_REGIONEN
+});
+
+function lesen() {
+  try {
+    var wert = localStorage.getItem(STORE_KEY);
+    return (wert === 'granted' || wert === 'denied') ? wert : null;
+  } catch (e) { return null; }
+}
+
+/*
+ * Bereits gesetzte Google-Cookies entfernen.
+ *
+ * `analytics_storage: denied` und der ga-disable-Kill-Switch verhindern NEUE
+ * Cookies und neue Hits. Was schon auf dem Geraet liegt, raeumen sie nicht
+ * weg: die Kennung _ga ueberlebt eine Ablehnung sonst zwei Jahre lang.
+ *
+ * Zwei Fallstricke, die den naiven Einzeiler wirkungslos machen:
+ *  - Geloescht wird nur, wenn Name, Pfad UND Domain exakt zur Setzung passen.
+ *    GA4 setzt _ga auf der registrierbaren Domain (".example.com"), nicht auf
+ *    dem Host. Darum jede Domain-Variante durchgehen.
+ *  - Der Name von _ga_<ID> haengt an der Mess-ID, und aus der GTM-Zeit koennen
+ *    _gcl_*-Cookies liegen. Darum document.cookie lesen statt Namen raten.
+ */
+function clearGoogleCookies() {
+  try {
+    var parts = String(location.hostname || '').split('.');
+    var scopes = [''];
+    for (var i = 0; i < parts.length - 1; i++) {
+      var d = parts.slice(i).join('.');
+      scopes.push('; domain=.' + d);
+      scopes.push('; domain=' + d);
+    }
+    var names = { '_ga': true };
+    names['_ga_' + String(GA4_ID).replace(/^G-/, '')] = true;
+    var raw = document.cookie ? document.cookie.split(';') : [];
+    for (var j = 0; j < raw.length; j++) {
+      var n = raw[j].split('=')[0].trim();
+      if (/^(_ga|_gid|_gat|_gac_|_gcl_)/.test(n)) { names[n] = true; }
+    }
+    var dead = '=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; max-age=0';
+    for (var name in names) {
+      if (!Object.prototype.hasOwnProperty.call(names, name)) { continue; }
+      for (var k = 0; k < scopes.length; k++) {
+        document.cookie = name + dead + scopes[k];
+      }
+    }
+  } catch (e) { /* nie werfen */ }
+}
+
+function anwenden(zustand) {
+  try {
+    if (zustand === 'granted') {
+      window['ga-disable-' + GA4_ID] = NOTRACK; // false, ausser auf einem Testgeraet
+      gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+    } else if (zustand === 'denied') {
+      window['ga-disable-' + GA4_ID] = true;
+      gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      clearGoogleCookies();
+    }
+  } catch (e) { /* Consent darf die Seite nie brechen */ }
+  // meta.js haengt an dieser Meldung: es laedt mit defer und damit NACH
+  // dem synchronen Erstlauf, bekommt spaetere Wechsel aber sofort mit.
+  try {
+    document.dispatchEvent(new CustomEvent('am:consent-change', { detail: { state: zustand } }));
+  } catch (e) { /* nie werfen */ }
+}
+
+// 3. Gespeicherte Wahl anwenden, bevor gtag.js ueberhaupt ausgefuehrt wird.
+var gespeichert = lesen();
+if (gespeichert) { anwenden(gespeichert); }
+
+function sprache() {
+  try {
+    var gewaehlt = localStorage.getItem(LANG_KEY);
+    if (gewaehlt && TEXTE[gewaehlt]) return gewaehlt;
+  } catch (e) {}
+  try {
+    var attr = document.documentElement.getAttribute('lang');
+    if (attr && TEXTE[attr.slice(0, 2)]) return attr.slice(0, 2);
+  } catch (e) {}
+  return FALLBACK_LANG;
+}
+
+var knoten = null;
+
+function schliessen() {
+  try {
+    if (knoten && knoten.parentNode) knoten.parentNode.removeChild(knoten);
+  } catch (e) {}
+  knoten = null;
+}
+
+function zeigen() {
+  try {
+    if (knoten || !document.body) return;
+    if (!document.getElementById('am-consent-stil')) {
+      var stil = document.createElement('style');
+      stil.id = 'am-consent-stil';
+      stil.appendChild(document.createTextNode(STIL));
+      document.head.appendChild(stil);
+    }
+    var t = TEXTE[sprache()] || TEXTE[FALLBACK_LANG];
+    knoten = document.createElement('div');
+    knoten.className = 'am-consent';
+    knoten.setAttribute('role', 'dialog');
+    knoten.setAttribute('aria-label', t.label);
+    knoten.innerHTML =
+      '<div class="am-consent-inner">' +
+        '<p class="am-consent-text">' + t.text +
+          ' <a class="am-consent-link" href="' + t.href + '">' + t.link + '</a></p>' +
+        '<div class="am-consent-actions">' +
+          '<button type="button" class="am-consent-btn" data-am-consent="granted">' + t.accept + '</button>' +
+          '<button type="button" class="am-consent-btn" data-am-consent="denied">' + t.deny + '</button>' +
+        '</div>' +
+      '</div>';
+    var knoepfe = knoten.querySelectorAll('button[data-am-consent]');
+    for (var i = 0; i < knoepfe.length; i++) {
+      knoepfe[i].addEventListener('click', function () {
+        setzen(this.getAttribute('data-am-consent'));
+      });
+    }
+    document.body.appendChild(knoten);
+  } catch (e) { /* ohne Hinweis weiterlaufen ist besser als eine kaputte Seite */ }
+}
+
+function setzen(zustand) {
+  if (zustand !== 'granted' && zustand !== 'denied') return;
+  try { localStorage.setItem(STORE_KEY, zustand); } catch (e) {}
+  anwenden(zustand);
+  schliessen();
+}
+
+window.amConsent = {
+  get: function () { return lesen(); },
+  set: function (zustand) { setzen(zustand); },
+  open: function () { schliessen(); zeigen(); }
+};
+
+function start() {
+  if (lesen() === null) zeigen();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start);
+} else {
+  start();
+}
+
+// i18n.js meldet jeden Sprachwechsel. Steht der Hinweis noch offen, wird er in
+// der neuen Sprache neu aufgebaut.
+document.addEventListener('languageChanged', function () {
+  if (knoten) { schliessen(); zeigen(); }
+});
+
+})();
+</script>
+  <!-- consent:inline:end -->
+  <script defer src="./js/meta.js?v=20261217notrack"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XKDQLKRSJF');
+      gtag('config', 'AW-702540316');
+      // gtag.js wiegt 183 KB uebertragen. Bei Ablehnung wurde es bisher trotzdem
+      // geholt und danach vom ga-disable-Kill-Switch stillgelegt. Jetzt kommt es
+      // nur, wenn keine Ablehnung gespeichert ist; wer spaeter zustimmt, bekommt
+      // es ueber am:consent-change sofort nachgereicht.
+      (function () {
+        var geholt = false;
+        function laden() {
+          // Testgeraet (?notrack=1, gesetzt von consent.js): gtag.js gar nicht holen.
+          if (geholt || window.amNotrack) return;
+          geholt = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-XKDQLKRSJF';
+          (document.head || document.documentElement).appendChild(s);
+        }
+        var wahl = null;
+        try { wahl = window.localStorage.getItem('am_consent_analytics'); } catch (e) { /* Privatmodus */ }
+        if (wahl !== 'denied') { laden(); }
+        document.addEventListener('am:consent-change', function (e) {
+          if (e && e.detail && e.detail.state === 'granted') { laden(); }
+        });
+      })();
+    </script>
+</head>
+<body>
+
+  <nav class="legal-nav">
+    <div class="nav-inner">
+      <a href="./index.html">
+        <img src="./assets/logos/Chalet-Swiss-Logo-Red.webp" alt="Hotel Chalet Swiss">
+      </a>
+      <div class="nav-actions">
+        <a href="./agb.html" class="lang-switch" hreflang="de">Deutsch</a>
+        <a href="./index.html" class="back">&larr; Back to the website</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="legal-page">
+    <div class="legal-container">
+      <h1>General Terms and Conditions for Direct Bookings</h1>
+
+      <h2>1. Scope and contracting party</h2>
+      <p>These terms apply to bookings made on our website. Your contracting party is Amanthos Hotel AG, Früemattli 1, 6404 Greppen, Switzerland, CHE-188.410.975 MWST. It operates Hotel Mulin, Via Cuort 31, 7165 Breil/Brigels, and Hotel Chalet Swiss, Seestrasse 22, 3800 Interlaken. If you book through another portal, the terms of that portal and the rate chosen there apply.</p>
+      <h2>2. Booking</h2>
+      <p>When you submit your booking, we hold your room for 90 minutes. The contract is concluded once your payment has been received. If no payment is received within this time, the reservation expires at no cost to you.</p>
+      <h2>3. Prices and city tax</h2>
+      <p>The total amount in Swiss francs shown before payment applies. Value added tax is included. The city tax is shown separately and paid with the booking.</p>
+      <h2>4. Payment</h2>
+      <p>You pay the full amount by card when booking. Payment is made on the payment page of our service providers Apaleo and Adyen. We neither see nor store your card details.</p>
+      <h2>5. Cancellation and no-show</h2>
+      <ul>
+        <li>Flexible rate: you can cancel free of charge until the time stated with the rate and in your booking. After that we charge the entire stay.</li>
+        <li>Non-refundable rate: free cancellation is not possible. If you cancel, we charge the entire stay.</li>
+        <li>If you do not arrive, we charge the entire stay.</li>
+        <li>If you cancel in time, we refund the amount paid to the means of payment you used.</li>
+        <li>Send your cancellation to the hotel. The addresses are listed in section 10.</li>
+      </ul>
+      <h2>6. No statutory right of withdrawal</h2>
+      <p>Swiss law does not provide a right of withdrawal for bookings made on a website. The cancellation terms of your rate apply.</p>
+      <h2>7. Arrival and departure</h2>
+      <p>Your room is ready from 3:00 pm. On the day of departure, please vacate it by 11:00 am.</p>
+      <h2>8. Dogs</h2>
+      <p>Dogs are welcome. At Hotel Mulin a dog costs CHF 25 per night. At Hotel Chalet Swiss dogs stay free of charge, but they are not allowed in the breakfast room.</p>
+      <h2>9. Liability</h2>
+      <p>We are liable in accordance with the law. Articles 487 to 489 of the Swiss Code of Obligations apply to items you bring with you: if we are not at fault, our liability is limited to CHF 1000 per guest. Please hand in valuables, larger sums of money and securities for safekeeping. Report any damage as soon as you discover it, otherwise your claim lapses.</p>
+      <h2>10. Contact</h2>
+      <p>Hotel Mulin: <a href="mailto:mulin@amanthos.com">mulin@amanthos.com</a>, <a href="tel:+41415627662">+41 41 562 76 62</a>. Hotel Chalet Swiss: <a href="mailto:chaletswiss@amanthos.com">chaletswiss@amanthos.com</a>, <a href="tel:+41415627660">+41 41 562 76 60</a>. Our <a href="./privacy.html">privacy policy</a> explains how we process your data.</p>
+      <h2>11. Law and jurisdiction</h2>
+      <p>Swiss law applies. The place of jurisdiction is Greppen. Mandatory places of jurisdiction remain reserved: as a consumer you may also bring an action at your place of residence.</p>
+      <p>If the German and the English version differ, the German version prevails.</p>
+      <p>Last updated: 22 December 2026</p>
+    </div>
+  </main>
+
+</body>
+</html>
