@@ -438,9 +438,21 @@ document.addEventListener('languageChanged', function () {
         the accommodation contract.
       </p>
       <p>
-        <strong>Payments:</strong> Payments are handled through a secure payment link
-        provided by our payment service provider Adyen. Your card details are processed
-        exclusively by Adyen and never reach our systems.
+        <strong>Payments:</strong> Our payment service provider Adyen handles payments, either in a
+        payment form directly on this website or through a secure payment link. The card
+        fields on our page come from Adyen as well: your card details are processed
+        exclusively by Adyen and never reach our systems. When you open the payment form,
+        Adyen also receives technical details about your browser and your IP address in order
+        to process the payment and detect misuse.
+      </p>
+      <p>
+        If you pay directly on this website, the booking is only made once the payment has
+        gone through. Until then we store your name, your contact details and your comment on
+        our server. We delete them there as soon as the booking is confirmed or the process
+        has ended, after 24 hours at the latest; if a payment has to be clarified
+        individually, after 14 days at the latest. The amount, travel dates, payment status
+        and booking number remain stored as proof of payment, without name and contact
+        details. This processing is required to conclude the accommodation contract.
       </p>
       <p>
         <strong>Website use:</strong> When you visit this website, our hosting provider
@@ -450,7 +462,12 @@ document.addEventListener('languageChanged', function () {
       <p>
         <strong>Local storage and cookies:</strong> We always use technically necessary
         entries in your browser's local storage (language preference, your choice about
-        audience measurement). In addition, the Google Analytics 4 audience measurement
+        audience measurement). If you pay directly on this website, two entries are added:
+        your selection and your details in the booking form, so that they are not lost after
+        a declined payment or a reload (only in the open browser tab, for two hours at most,
+        deleted after the booking), and a reference of the payment process without any
+        personal details, so that you do not pay twice (valid for 24 hours). In addition, the
+        Google Analytics 4 audience measurement
         listed under section 4 sets cookies: in the EEA and the United Kingdom only after
         you have given your consent, in Switzerland until you object.
       </p>
@@ -598,6 +615,7 @@ document.addEventListener('languageChanged', function () {
         <li>Adyen N.V. (Netherlands) — payment processing</li>
         <li>GitHub, Inc. (USA) — website hosting (GitHub Pages)</li>
         <li>Render Services, Inc. (USA) — hosting of the booking interface</li>
+        <li>Supabase, Inc. (USA): database of the booking interface</li>
         <li>Functional Software, Inc. (Sentry) — error and performance monitoring, processed in the EU region</li>
         <li>Plausible Insights OÜ (Estonia) — cookie-free audience measurement</li>
         <li>Google Ireland Limited and Google LLC (USA) — Google Analytics 4 as well as the Google Maps mapping service</li>
@@ -630,7 +648,7 @@ document.addEventListener('languageChanged', function () {
         at the relevant time applies.
       </p>
 
-      <p class="stand">Last updated: 24 September 2026</p>
+      <p class="stand">Last updated: 28 December 2026</p>
     </div>
   </main>
 
