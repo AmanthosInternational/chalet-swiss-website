@@ -296,5 +296,7 @@ test('Befund 12: Fehler des Servers erscheinen uebersetzt, nicht im englischen W
 test('Befund 12: die CSP erlaubt Sentry-Abrufe (Sourcemaps), nichts sonst neu', () => {
   const connect = /connect-src ([^;]+);/.exec(INDEX)[1].split(' ');
   assert.ok(connect.includes('https://browser.sentry-cdn.com'));
-  assert.equal(connect.length, 22, 'vorher 21 Eintraege (main 2daeb78), genau einer mehr');
+  // Seither dazu: die drei Adressen des Bezahlfelds in der Seite (zahlung-drin-einbau.test.mjs).
+  const uebrige = connect.filter((q) => !/^https:\/\/checkout(shopper|analytics)-live\./.test(q));
+  assert.equal(uebrige.length, 22, 'vorher 21 Eintraege (main 2daeb78), genau einer mehr');
 });

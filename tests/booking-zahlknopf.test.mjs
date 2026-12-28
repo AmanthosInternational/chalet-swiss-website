@@ -17,7 +17,8 @@ const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lies = (pfad) => readFileSync(join(WURZEL, pfad), 'utf8');
 const SRC = lies('js/booking.js');
 const LOCALES = { de: JSON.parse(lies('locales/de.json')), en: JSON.parse(lies('locales/en.json')) };
-const FUNKTIONEN = ['tFallback', 'formatPolicyDate', 'confirmBtnHtml', 'payHintText', 'updatePayHint'];
+// zahlungDrin: payHintText fragt, ob in der Seite bezahlt wird.
+const FUNKTIONEN = ['tFallback', 'formatPolicyDate', 'confirmBtnHtml', 'zahlungDrin', 'payHintText', 'updatePayHint'];
 
 function schneide(name) {
   const start = SRC.indexOf('\nfunction ' + name + '(');
