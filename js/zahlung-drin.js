@@ -50,7 +50,8 @@ var TEXTE = {
     geaendert: ['Das Angebot ist nicht mehr aktuell', 'Preis oder Verfügbarkeit hat sich geändert, bitte neu suchen. Sie wurden nicht belastet.'],
     fehler: ['Die Zahlung konnte nicht starten', 'Sie wurden nicht belastet, bitte neu suchen.'],
     knopf: { andere: 'Andere Zahlart, zum Beispiel Twint', nochmals: 'Andere Karte verwenden', pruefen: 'Status prüfen', abbrechen: 'Abbrechen und neu beginnen', neu: 'Neu suchen', wieder: 'Zurück zu Ihren Angaben', zu: 'Schliessen' },
-    karte: 'Karte', nummer: 'Buchungsnummer', agb: 'Es gelten unsere Allgemeinen Geschäftsbedingungen (AGB).', datenschutz: 'Datenschutzerklärung', fragen: 'Fragen? Wir helfen gerne:', impressum: 'Kontakt', locale: 'de-DE'
+    karte: 'Karte', nummer: 'Buchungsnummer', agb: 'Es gelten unsere Allgemeinen Geschäftsbedingungen (AGB).', datenschutz: 'Datenschutzerklärung', fragen: 'Fragen? Wir helfen gerne:', impressum: 'Kontakt', locale: 'de-DE',
+    app: { bank: { 1: 'Haben Sie die Zahlung in der App abgebrochen, können Sie neu beginnen. Ist die Zahlung doch schon freigegeben, erkennen wir das und schliessen Ihre Buchung ab.' }, abgebrochen: { 1: 'Haben Sie die Zahlung in der App doch noch freigegeben, geht der Betrag an Sie zurück. Sie können jetzt neu buchen.' }, abgelehnt: { 1: 'Sie wurden nicht belastet. Bitte versuchen Sie es nochmals oder wählen Sie eine andere Zahlart.', 3: 'Sie wurden nicht belastet, und es ist keine Buchung entstanden. Ihre Angaben sind noch da: Bitte versuchen Sie es nochmals, oder schreiben Sie uns für eine andere Zahlart.' }, nicht_verfuegbar: { 1: 'Es ist keine Buchung entstanden, der freigegebene Betrag geht an Sie zurück.' }, knopf: { nochmals: 'Andere Zahlart wählen' } }
   },
   en: {
     zahlen: ['Secure payment', 'Total {betrag}. Your booking is only made once the payment has gone through.', 'We are preparing the payment.'],
@@ -64,10 +65,10 @@ var TEXTE = {
     geaendert: ['This offer is no longer up to date', 'The price or availability has changed, please search again. You have not been charged.'],
     fehler: ['The payment could not start', 'You have not been charged, please search again.'],
     knopf: { andere: 'Another way to pay, for example Twint', nochmals: 'Use another card', pruefen: 'Check status', abbrechen: 'Cancel and start again', neu: 'Search again', wieder: 'Back to your details', zu: 'Close' },
-    karte: 'Card', nummer: 'Booking number', agb: 'Our terms and conditions apply.', datenschutz: 'Privacy policy', fragen: 'Questions? We are happy to help:', impressum: 'Contact', locale: 'en-US'
+    karte: 'Card', nummer: 'Booking number', agb: 'Our terms and conditions apply.', datenschutz: 'Privacy policy', fragen: 'Questions? We are happy to help:', impressum: 'Contact', locale: 'en-US',
+    app: { bank: { 1: 'If you cancelled the payment in the app, you can start again. If the payment has been approved after all, we will notice and complete your booking.' }, abgebrochen: { 1: 'If you approved the payment in the app after all, the amount will be returned to you. You can book again now.' }, abgelehnt: { 1: 'You have not been charged. Please try again or choose another way to pay.', 3: 'You have not been charged and no booking was made. Your details are still here: please try again, or write to us for another way to pay.' }, nicht_verfuegbar: { 1: 'No booking was made, the approved amount will be returned to you.' }, knopf: { nochmals: 'Choose another way to pay' } }
   }
 };
-
 // Je Ansicht Knoepfe, Kontakt, Farbe, und ob das Schliessen den Vorgang vergisst: nur, wenn er
 // sicher nicht belastet ist. Waehrend ein Versuch laeuft, laesst sich nichts schliessen.
 var ANSICHTEN = {
@@ -98,6 +99,7 @@ var frage = null;        // Vorgang, dessen Ausgang wir erfragen
 var ausBank = null;      // Ergebnis der Bank, bis der Server es hat: { vorgang, details, nr }; nie im Speicher
 var sdk = null;          // Versprechen: Skript und Stil sind da
 var grund = null, dropin = null, vorherFokus = null, uhr = null;  // Dialog im Dokument und was daran haengt
+var app = false;         // zuletzt wurde in einer App bezahlt (Twint), nicht mit Karte
 var lauf = 0;            // macht Antworten auf ueberholte Schritte wirkungslos
 
 function jetzt() { return new Date().getTime(); }
@@ -149,7 +151,6 @@ function senden(weg, body, ms) {
 }
 
 // ---- Dialog ----
-
 function mischen(vorgabe, neu) {  // eine Kopie; eine neue Sprache beginnt mit Englisch
   var w = JSON.parse(JSON.stringify(vorgabe));
   Object.keys(neu || {}).forEach(function (k) { if (neu[k] != null) w[k] = typeof neu[k] === 'object' ? mischen(w[k] || w.en || {}, neu[k]) : neu[k]; });
@@ -158,7 +159,8 @@ function mischen(vorgabe, neu) {  // eine Kopie; eine neue Sprache beginnt mit E
 function texte() {
   var s = auftrag && auftrag.sprache;
   try { s = s || (typeof window.getLang === 'function' && window.getLang()) || document.documentElement.lang; } catch (e) { /* egal */ }
-  return haken.texte[String(s || '').slice(0, 2).toLowerCase()] || haken.texte.en;
+  s = haken.texte[String(s || '').slice(0, 2).toLowerCase()] || haken.texte.en;
+  return app ? mischen(s, s.app) : s;
 }
 function angaben(was) { try { return !!window.amZahlungAngaben[was](); } catch (e) { return false; } }
 function bauen(art, klasse, inhalt) {
@@ -265,7 +267,6 @@ function zeigen(ansicht, mehr) {
 }
 
 // ---- Vor dem ersten Zahlversuch ----
-
 function rueckfallen(warum) {
   var a = auftrag;
   if (a.gesendet || a.gesperrt) { zeigen('fehler'); return; }
@@ -364,7 +365,6 @@ function formular() {
 }
 
 // ---- Ab dem ersten Zahlversuch ----
-
 function bezahlen(zustand, actions) {
   var a = auftrag, d = a.start, meiner = lauf, daten = {}, da = lesen();
   if (a.laeuft) return;
@@ -391,9 +391,10 @@ function bezahlen(zustand, actions) {
   }, function () { if (meiner === lauf) pruefen(d.vorgang, true); });
 }
 
-// Zeigt einen endgueltigen Ausgang; false heisst: noch keiner, weiter fragen.
+// Zeigt einen endgueltigen Ausgang; false heisst: noch keiner, weiter fragen. zahlart steht nur da, wo es keine Karte ist.
 function ausgang(d) {
   var e = d.ergebnis, a = auftrag, zuEnde = !a || a.versuche >= VERSUCHE_MAX;
+  app = !!d.zahlart;
   if (e === 'gebucht' && passt(d.buchung, /^[A-Za-z0-9-]{1,40}$/)) gebucht(d.buchung);
   else if (e === 'klaerung') zeigen('klaerung');
   else if (e !== 'abgelehnt' && e !== 'nicht_verfuegbar') return false;
@@ -484,7 +485,6 @@ function aufgeben() {
 }
 
 // ---- Rueckkehr und naechster Besuch ----
-
 function parameter(name) {
   var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
   try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return m[1]; }

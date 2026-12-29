@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { quelle } from './zahlung-stub.mjs';
 
 const STAND = {
-  'js/zahlung-drin.js': '03862d09399420591f01128de796871260ab5ef0811006b7104f8b0822d20566',
+  'js/zahlung-drin.js': '02cc425c1d765c5caf751ca82897483a6ea1c61594f8afaf491e56e5c3e29e7a',
   'js/zahlung-angaben.js': 'a7a2554fba777f1422e94b3f1c2214382456eb52d19e7fcc402eb27ac240e1c2',
 };
 
