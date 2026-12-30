@@ -1567,8 +1567,8 @@ function seitenSprache() {
   return String((window.getLang && window.getLang()) || document.documentElement.lang || '').slice(0, 2) === 'de' ? 'de' : 'en';
 }
 var PAY_HINT_DRIN = {
-  de: 'Sie bezahlen jetzt den vollen Betrag per Karte. Ihre Buchung entsteht erst mit der erfolgreichen Zahlung.',
-  en: 'You pay the full amount by card now. Your booking is only made once the payment has gone through.'
+  de: 'Sie bezahlen jetzt den vollen Betrag per Karte oder Twint. Ihre Buchung entsteht erst mit der erfolgreichen Zahlung.',
+  en: 'You pay the full amount by card or Twint now. Your booking is only made once the payment has gone through.'
 };
 function payHintText() {
   var b = getPriceBreakdown();
