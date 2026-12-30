@@ -236,7 +236,7 @@ test('start: der Hinweis folgt der Sprache, die Stornofrist bleibt', async () =>
   const s = await SEITEN.start.oeffnen({ zahlung: 'drin', sprache: 'en', suche: SUCHE.replace(/&rate=[^&]*/, '') });
   s.fenster.getLang = () => 'en';
   s.doc.hoerer.languageChanged.forEach((f) => f());
-  assert.match(s.hinweis(), /^You pay the full amount by card now\. Your booking is only made once the payment has gone through\./);
+  assert.match(s.hinweis(), /^You pay the full amount by card or Twint now\. Your booking is only made once the payment has gone through\./);
 });
 
 // Eine zweite Seite im selben Tab, nach Neuladen (Lager und Tab-Speicher bleiben).
