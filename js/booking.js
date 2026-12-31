@@ -1179,6 +1179,15 @@ function fetchOffers() {
   });
 }
 
+// Guenstigstes zuoberst, bei gleichem Preis nach Zimmername, ohne Preis zuletzt. Sortiert wird nur
+// die Anzeige: currentOffers behaelt seine Reihenfolge, data-index der Karten zeigt dorthin.
+function byPrice(a, b) {
+  var pa = (a.totalGrossAmount && a.totalGrossAmount.amount) || Infinity;
+  var pb = (b.totalGrossAmount && b.totalGrossAmount.amount) || Infinity;
+  if (pa !== pb) return pa < pb ? -1 : 1;
+  return (a._displayUnitGroupName || a.unitGroupName || '').localeCompare(b._displayUnitGroupName || b.unitGroupName || '');
+}
+
 function renderOffers(data) {
   var html = microHotelOpen();
   var nights = data.nights || 1;
@@ -1197,8 +1206,8 @@ function renderOffers(data) {
   html += '<div class="offers-summary-detail">' + nights + ' ' + nightLabel + ' &middot; ' + guestSummary + '</div>';
   html += '</div>';
 
-  var refundable = currentOffers.filter(function (o) { return o.category === 'Refundable'; });
-  var nonRefundable = currentOffers.filter(function (o) { return o.category === 'Non-Refundable'; });
+  var refundable = currentOffers.filter(function (o) { return o.category === 'Refundable'; }).sort(byPrice);
+  var nonRefundable = currentOffers.filter(function (o) { return o.category === 'Non-Refundable'; }).sort(byPrice);
 
   if (nonRefundable.length > 0) {
     html += '<h4 class="offers-category-title">' + (window.t ? window.t('booking.best_price_label') : 'Bester Preis') + '</h4>';
